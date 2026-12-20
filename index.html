@@ -819,8 +819,7 @@
       color: var(--cream);
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      letter-spacing: 0.08em;
       text-align: center;
       outline: none;
     }
@@ -851,11 +850,20 @@
     }
 
     .error-msg {
-      min-height: 18px;
+      min-height: 20px;
       margin: 8px 0 0;
       text-align: center;
       font-size: 12.5px;
+      line-height: 1.6;
       color: var(--danger);
+    }
+
+    .error-msg.answer-ok {
+      color: #8ef5c0;
+      background: rgba(54, 201, 135, 0.14);
+      border: 1px solid rgba(142, 245, 192, 0.42);
+      border-radius: 10px;
+      padding: 8px 10px;
     }
 
     /* Buttons */
@@ -1261,13 +1269,15 @@
     const CONFIG = {
       partnerName: "さーちゃん",
       senderName: "サンタより",
-      storageKey: "christmas_hunt_sachan_2026_v5",
+      storageKey: "christmas_hunt_sachan_2026_v6",
 
       clues: [
         {
           id: 1,
           code: "SNOW",
-          aliases: ["スノー", "ゆき", "雪"],
+          aliases: ["すのー", "ゆき", "雪"],
+          placeAnswers: ["れいぞうこ", "冷蔵庫", "れいぞう", "冷蔵", "れいとうこ", "冷凍庫", "FRIDGE", "REFRIGERATOR"],
+          placeReply: "🎉 クイズ大正解！答えは「冷蔵庫」だよ！\n冷蔵庫の扉のまわりにあるカードを探して、QRを読むか合言葉を入力してね。",
           eyebrow: "MYSTERY 01 / 03",
           badge: "第1の暗号：指先の地図",
           title: "5つの記号を読み解け",
@@ -1297,7 +1307,9 @@
         {
           id: 2,
           code: "STAR",
-          aliases: ["スター", "ほし", "星"],
+          aliases: ["すたー", "ほし", "星"],
+          placeAnswers: ["つくえ", "机", "ですく", "DESK", "てーぶる", "TABLE"],
+          placeReply: "🎉 クイズ大正解！答えは「机」だよ！\n机のまわりにあるカードを探して、QRを読むか合言葉を入力してね。",
           eyebrow: "MYSTERY 02 / 03",
           badge: "第2の暗号：漢字の錬金術",
           title: "2つの数式から1文字を生み出せ",
@@ -1339,7 +1351,9 @@
         {
           id: 3,
           code: "NOEL",
-          aliases: ["ノエル", "くりすます", "クリスマス"],
+          aliases: ["のえる", "くりすます", "CHRISTMAS", "XMAS"],
+          placeAnswers: ["おふろ", "おふろば", "ふろ", "ふろば", "お風呂", "お風呂場", "風呂", "風呂場", "よくしつ", "浴室", "ばす", "ばするーむ", "BATH", "BATHROOM", "だついじょ", "脱衣所", "せんめんじょ", "洗面所"],
+          placeReply: "🎉 クイズ大正解！答えは「お風呂場」だよ！\n濡れない入口か鏡の近くにあるカードを探して、QRを読むか合言葉を入力してね。",
           eyebrow: "MYSTERY 03 / 03",
           badge: "第3の暗号：消えた文字の法則",
           title: "ある規則で文字が消えている",
@@ -1406,7 +1420,9 @@
         hint2: "英語にすると ①BELL・②CAKE・③CARD。赤いマス①②③が下の図に入ると、ある家具の英単語になるよ。🎁の位置にも注目！",
         hint3: "①B・②E・③D →「BED（ベッド）」の線の下に🎁＝「ベッドの下」をのぞいてみてね！",
         letterCode: "GIFT",
-        letterAliases: ["ギフト", "プレゼント"]
+        letterAliases: ["ぎふと", "ぷれぜんと", "PRESENT", "おくりもの", "贈り物"],
+        placeAnswers: ["べっどのした", "べっとのした", "ベッドの下", "ベットの下", "べっどした", "べっとした", "ベッド下", "ベット下", "べっど", "べっと", "BED", "UNDERBED", "UNDER THE BED"],
+        placeReply: "🎉 最終クイズ大正解！答えは「ベッドの下」だよ！\nベッドの下をのぞいて、プレゼントと最後のカードを見つけてね🎁"
       },
 
       letter: {
@@ -1603,15 +1619,29 @@
     function normalizeCode(str) {
       return (str || "")
         .trim()
+        .replace(/[\s　・\-＿_]/g, "")
         .replace(/[Ａ-Ｚａ-ｚ０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[\u30A1-\u30F6]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0x60))
         .toUpperCase();
     }
 
-    function matchesClue(clue, input) {
+    function matchesList(list, input) {
       const norm = normalizeCode(input);
       if (!norm) return false;
-      if (norm === normalizeCode(clue.code)) return true;
-      return (clue.aliases || []).some((a) => normalizeCode(a) === norm);
+      return (list || []).some((item) => normalizeCode(item) === norm);
+    }
+
+    function matchesClue(clue, input) {
+      return matchesList([clue.code, ...(clue.aliases || [])], input);
+    }
+
+    function matchesPlace(item, input) {
+      return matchesList(item.placeAnswers || [], input);
+    }
+
+    function matchesLetterCode(input) {
+      const fl = CONFIG.finalLocation;
+      return matchesList([fl.letterCode, ...(fl.letterAliases || [])], input);
     }
 
     function formatDuration(ms) {
@@ -1716,10 +1746,10 @@
             <div class="puzzle-box">${clue.puzzleHtml}</div>
             <div class="unlock-box">
               <button class="btn-qr" type="button" onclick="openQrScanner()">📷 見つけたカードのQRを読む</button>
-              <div class="or-sep">または 合言葉を入力</div>
+              <div class="or-sep">または 答え・合言葉を入力（ひらがな・カタカナ・漢字・英語OK）</div>
               <form class="input-row" onsubmit="handleCodeSubmit(event)">
-                <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="characters" placeholder="カードの合言葉" />
-                <button class="btn-submit" type="submit">解除</button>
+                <input id="codeInput" class="code-input" type="text" autocomplete="off" placeholder="答え または カードの合言葉" />
+                <button class="btn-submit" type="submit">判定</button>
               </form>
               <div id="errorMsg" class="error-msg"></div>
             </div>
@@ -1752,8 +1782,16 @@
             <div class="gift-tap-wrap" onclick="openLetter()">
               ${GIFT_SVG}
             </div>
+            <div class="unlock-box" style="margin-bottom:12px;">
+              <button class="btn-qr" type="button" onclick="openQrScanner()">📷 最後のカードQRを読む</button>
+              <div class="or-sep">または 答え・合言葉を入力（ひらがな・カタカナ・漢字・英語OK）</div>
+              <form class="input-row" onsubmit="handleFinalSubmit(event)">
+                <input id="finalInput" class="code-input" type="text" autocomplete="off" placeholder="答え または 合言葉（GIFT）" />
+                <button class="btn-submit" type="submit">判定</button>
+              </form>
+              <div id="finalMsg" class="error-msg"></div>
+            </div>
             <button class="btn-primary" type="button" onclick="openLetter()">🎁 プレゼントを見つけた！（手紙を開く）</button>
-            <button class="btn-gold" type="button" style="margin-top:9px;padding:11px 16px;font-size:13.5px;" onclick="openQrScanner()">📷 最後のカードQRを読む</button>
             <div class="hint-area">
               <div class="hint-btns">
                 <button class="hint-btn" type="button" onclick="toggleHint(1)">ヒント①</button>
@@ -1835,13 +1873,50 @@
       const clue = CONFIG.clues[state.screen];
 
       if (matchesClue(clue, value)) {
+        if (errorEl) { errorEl.className = "error-msg"; errorEl.textContent = ""; }
         unlockCurrentClue(state.screen);
+      } else if (matchesPlace(clue, value)) {
+        playChime("start");
+        burstSparkles(22);
+        if (navigator.vibrate) navigator.vibrate(25);
+        if (errorEl) {
+          errorEl.className = "error-msg answer-ok";
+          errorEl.innerHTML = clue.placeReply.replace(/\n/g, "<br>");
+        }
       } else {
         playChime("error");
         if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
         triggerShake();
         if (errorEl) {
-          errorEl.textContent = "合言葉がちがうみたい。カードの文字を確認してね。";
+          errorEl.className = "error-msg";
+          errorEl.textContent = "ちがうみたい。クイズの答えか、見つけたカードの合言葉を確認してね。";
+        }
+      }
+    }
+
+    function handleFinalSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById("finalInput");
+      const msgEl = document.getElementById("finalMsg");
+      const value = inputEl ? inputEl.value : "";
+      const fl = CONFIG.finalLocation;
+
+      if (matchesLetterCode(value)) {
+        openLetter();
+      } else if (matchesPlace(fl, value)) {
+        playChime("start");
+        burstSparkles(35);
+        if (navigator.vibrate) navigator.vibrate(25);
+        if (msgEl) {
+          msgEl.className = "error-msg answer-ok";
+          msgEl.innerHTML = fl.placeReply.replace(/\n/g, "<br>");
+        }
+      } else {
+        playChime("error");
+        if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+        if (msgEl) {
+          msgEl.className = "error-msg";
+          msgEl.textContent = "ちがうみたい。最終暗号の答えか、最後のカードの合言葉を確認してね。";
         }
       }
     }
@@ -1910,7 +1985,7 @@
       const norm = normalizeCode(key);
       if (!norm) return false;
 
-      if (norm === normalizeCode(CONFIG.finalLocation.letterCode)) {
+      if (matchesLetterCode(norm)) {
         closeQrScanner();
         openLetter();
         return true;
@@ -2006,7 +2081,7 @@
       const cleanUrl = window.location.origin + window.location.pathname;
       window.history.replaceState({}, "", cleanUrl);
 
-      if (normalizeCode(rawKey) === normalizeCode(CONFIG.finalLocation.letterCode)) {
+      if (matchesLetterCode(rawKey)) {
         state.unlockedCount = CONFIG.clues.length;
         if (!state.finishedAt) state.finishedAt = Date.now();
         state.screen = "letter";
