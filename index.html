@@ -539,10 +539,95 @@
       color: rgba(255, 248, 234, 0.82);
     }
 
-    .eq-op {
-      font-size: 18px;
+    /* Q1 3x3 Smartphone Flick Grid Tiles */
+    .flick-row {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 4px 0;
+    }
+
+    .flick-tile {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(247, 224, 164, 0.45);
+      border-radius: 10px;
+      padding: 7px 6px 6px;
+      width: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 10px);
+      gap: 2.5px;
+    }
+
+    .mg-cell {
+      width: 10px;
+      height: 10px;
+      border-radius: 2.5px;
+      background: rgba(255, 250, 240, 0.16);
+      border: 1px solid rgba(252, 240, 200, 0.22);
+    }
+
+    .mg-cell.on {
+      background: #ffd97d;
+      border-color: #fff6dc;
+      box-shadow: 0 0 7px rgba(255, 217, 125, 0.85);
+    }
+
+    .flick-dir {
+      font-family: "Noto Sans JP", sans-serif;
+      font-size: 14px;
       font-weight: 700;
-      color: #e7c167;
+      color: #ff9aa4;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .final-diagram {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(252, 240, 200, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .final-slots {
+      display: inline-flex;
+      gap: 8px;
+    }
+
+    .f-box {
+      width: 34px;
+      height: 36px;
+      border-radius: 7px;
+      background: rgba(196, 36, 56, 0.88);
+      border: 1.5px solid #ffd97d;
+      color: #fff8ea;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .f-bar {
+      width: 146px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #e7c167, transparent);
+    }
+
+    .f-gift {
+      font-size: 26px;
+      line-height: 1.15;
     }
 
     .kanji-formula {
@@ -811,10 +896,17 @@
       align-items: center;
     }
 
+    .eq-op {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e7c167;
+    }
+
     .hint-btns {
       display: flex;
-      gap: 14px;
+      gap: 10px;
       justify-content: center;
+      flex-wrap: wrap;
     }
 
     .hint-btn {
@@ -1169,7 +1261,7 @@
     const CONFIG = {
       partnerName: "さーちゃん",
       senderName: "サンタより",
-      storageKey: "christmas_hunt_sachan_2026_v4",
+      storageKey: "christmas_hunt_sachan_2026_v5",
 
       clues: [
         {
@@ -1177,138 +1269,142 @@
           code: "SNOW",
           aliases: ["スノー", "ゆき", "雪"],
           eyebrow: "MYSTERY 01 / 03",
-          badge: "第1の暗号：ことばの足し算",
-          title: "3つの言葉をひとつにせよ",
+          badge: "第1の暗号：指先の地図",
+          title: "5つの記号を読み解け",
           puzzleHtml: `
-            <p class="puzzle-lead">✦ この暗号が示す「家の場所」を探せ ✦</p>
+            <p class="puzzle-lead">✦ 毎日いちばん触れている「3×3の並び」を思い出せ ✦</p>
             <div class="cipher-panel">
-              <div class="eq-tiles">
-                <div class="eq-tile"><span class="eq-big">０</span><span class="eq-sub">日本語で</span></div>
-                <span class="eq-op">＋</span>
-                <div class="eq-tile"><span class="eq-big">🐘</span><span class="eq-sub">鼻の長い動物</span></div>
-                <span class="eq-op">＋</span>
-                <div class="eq-tile"><span class="eq-big">子</span><span class="eq-sub">親の反対</span></div>
+              <div class="flick-row">
+                ${buildFlickTile(8, "→")}
+                ${buildFlickTile(0, "←")}
+                ${buildFlickTile(2, "↓゛")}
+                ${buildFlickTile(0, "↑")}
+                ${buildFlickTile(1, "↓")}
               </div>
             </div>
             <p class="puzzle-body">
-              3つをすべて<strong>ひらがな</strong>でつなげると、<br>
-              最初のカードが眠る場所が現れるよ。
+              5つの記号はそれぞれ<strong>ひらがな1文字</strong>を表す。<br>
+              浮かび上がった場所のどこかに、1枚目のカードがあるよ。
             </p>
           `,
-          hint1: "「０」はゼロではなく、漢字で「零」と書いたときの2文字の読み方だよ。",
-          hint2: "「れい」＋「ぞう」＋「こ」＝ 冷蔵庫！扉のまわりをチェックしてみてね。",
-          solveNote: "解説：零（れい）＋ 象（ぞう）＋ 子（こ）＝ 冷蔵庫！",
+          hint1: "3×3のマス目は、いま手に持っているスマホの「文字入力（日本語12キー）」の並びと同じだよ。",
+          hint2: "左上が「あ」、上中が「か」、右上が「さ」…右下が「ら」。矢印はフリックする方向を表しているよ。",
+          hint3: "ら(→)＝れ、あ(←)＝い、さ(↓゛)＝ぞ、あ(↑)＝う、か(↓)＝こ →「れいぞうこ（冷蔵庫）」！",
+          solveNote: "解説：スマホのフリック入力で「れ・い・ぞ・う・こ（冷蔵庫）」！",
           unlockTitle: "第1の暗号クリア！",
-          unlockMessage: "さすがさーちゃん、頭がやわらかい！\nツリーに1つ目のオーナメントが灯ったよ。\n次は「漢字の暗号」に挑戦！"
+          unlockMessage: "さすがさーちゃん、鋭いひらめき！\nツリーに1つ目のオーナメントが灯ったよ。\n次は「漢字の錬金術」に挑戦！"
         },
         {
           id: 2,
           code: "STAR",
           aliases: ["スター", "ほし", "星"],
           eyebrow: "MYSTERY 02 / 03",
-          badge: "第2の暗号：漢字の分解と合成",
-          title: "文字をばらして組み立てよ",
+          badge: "第2の暗号：漢字の錬金術",
+          title: "2つの数式から1文字を生み出せ",
           puzzleHtml: `
-            <p class="puzzle-lead">✦ 頭の中で漢字を組み替えよう ✦</p>
+            <p class="puzzle-lead">✦ 空欄の漢字を当てて、パーツを引き算しよう ✦</p>
             <div class="cipher-panel">
               <div class="kanji-formula">
                 <div class="kf-line">
-                  <span class="k-chip">風</span>
+                  <span class="k-chip" style="font-size:13px;">絵□・日□</span>
                   <span class="eq-op">−</span>
-                  <span class="k-chip">虫</span>
-                  <span class="eq-op">−</span>
-                  <span class="k-chip">ノ</span>
+                  <span class="k-chip">1</span>
                   <span class="eq-op">＝</span>
-                  <span class="k-chip accent">A</span>
+                  <span class="k-chip accent">左</span>
                 </div>
                 <div class="kf-line">
-                  <span class="k-chip">森</span>
-                  <span class="eq-op">÷ 3 ＝</span>
-                  <span class="k-chip accent">B</span>
+                  <span class="k-chip" style="font-size:13px;">素□・美□</span>
+                  <span class="eq-op">−</span>
+                  <span class="k-chip">🌙</span>
+                  <span class="eq-op">＝</span>
+                  <span class="k-chip accent">右</span>
                 </div>
                 <div class="kf-line" style="margin-top:2px;color:#ffd97d;font-weight:700;">
-                  左に [ B ]、右に [ A ] を合体 ＝ ？？？
+                  [ 左 ] ＋ [ 右 ] ＝ 次の場所（漢字1文字）
                 </div>
               </div>
             </div>
             <p class="puzzle-body">
-              できあがった<strong>漢字1文字</strong>の場所のどこかに、<br>
-              2つ目のカードが隠されているよ。
+              生み出された<strong>漢字1文字</strong>の場所のどこかに、<br>
+              2枚目のカードが隠されているよ。
             </p>
           `,
-          hint1: "「風」の中身（虫とノ）を抜くと外枠の「几」だけ残る。「森」の1/3は「木」だよ。",
-          hint2: "左に「木」、右に「几」を合体させると「机」！机のまわりを探してみてね。",
-          solveNote: "解説：森÷3（木）＋ 風の中身抜き（几）＝ 机！",
+          hint1: "「絵□・日□」に入る漢字1文字と、「素□・美□」に入る漢字1文字をまず見つけよう。",
+          hint2: "上は「本」から「一」を引くと「木」。下は「肌」から「月」を引くと「几」が残るよ。",
+          hint3: "左に「木」、右に「几」を合体させると「机」！机のまわりを探してみてね。",
+          solveNote: "解説：本−一（木）＋ 肌−月（几）＝ 机！",
           unlockTitle: "第2の暗号クリア！",
-          unlockMessage: "お見事！あと1つで最後の扉が開くよ。\n3つ目は本格的な「五十音の暗号解読」に挑戦！"
+          unlockMessage: "見事な錬金術！あと1つで最後の扉が開くよ。\n3つ目は「消えた文字の法則」を見破る暗号に挑戦！"
         },
         {
           id: 3,
           code: "NOEL",
           aliases: ["ノエル", "くりすます", "クリスマス"],
           eyebrow: "MYSTERY 03 / 03",
-          badge: "第3の暗号：法則を見破れ",
-          title: "不思議な変換ルール",
+          badge: "第3の暗号：消えた文字の法則",
+          title: "ある規則で文字が消えている",
           puzzleHtml: `
-            <p class="puzzle-lead">✦ 3つの例から法則を見つけ出せ ✦</p>
+            <p class="puzzle-lead">✦ 4つの例から「消える文字の共通点」を見破れ ✦</p>
             <div class="cipher-panel">
-              <div class="shift-grid">
-                <span>あき</span><span class="shift-arrow">→</span><span>いく</span>
-                <span>いぬ</span><span class="shift-arrow">→</span><span>うね</span>
-                <span>うみ</span><span class="shift-arrow">→</span><span>えむ</span>
-                <span class="shift-q">えひれ</span><span class="shift-arrow shift-q">→</span><span class="shift-q">？？？</span>
+              <div class="shift-grid" style="max-width:250px;font-size:15px;">
+                <span>ドラネコ</span><span class="shift-arrow">→</span><span>ネコ</span>
+                <span>ソラマメ</span><span class="shift-arrow">→</span><span>マメ</span>
+                <span>ミカン</span><span class="shift-arrow">→</span><span>カン</span>
+                <span>シラユキ</span><span class="shift-arrow">→</span><span>ユキ</span>
+                <span class="shift-q" style="font-size:14.5px;">オラフレミソロシ</span><span class="shift-arrow shift-q">→</span><span class="shift-q">？？？</span>
               </div>
             </div>
-            <button class="mini-tool-btn" type="button" onclick="toggleGojuon()">📝 五十音表をメモ用に開く</button>
-            <div id="gojuonBox" class="gojuon-box">
-              あいうえお｜かきくけこ｜さしすせそ<br>
-              たちつてと｜なにぬねの｜はひふへほ<br>
-              まみむめも｜や　ゆ　よ｜らりるれろ
-            </div>
             <p class="puzzle-body">
-              ？？？に当てはまる場所へ。<br>
+              ？？？に浮かび上がる場所へ。<br>
               カードは濡れないよう<strong>入口か鏡の近く</strong>にあるよ。
             </p>
           `,
-          hint1: "五十音表（あいうえお…）で、それぞれの文字が「いくつ進んでいるか」見てみよう。",
-          hint2: "ぜんぶ1文字進めると「え→お」「ひ→ふ」「れ→ろ」＝ おふろ（お風呂場）！",
-          solveNote: "解説：五十音で＋1文字ずつずらすと「えひれ → おふろ」！",
+          hint1: "消えている文字だけを全部抜き出してみよう。「ド・ラ・ソ・ミ・シ」…音楽に関係する並びだよ♪",
+          hint2: "音階（ド・レ・ミ・ファ・ソ・ラ・シ）の文字だけがすべて消えるルールだよ。",
+          hint3: "「オラフレミソロシ」から ラ・レ・ミ・ソ・シ を消すと「オフロ（お風呂場）」！",
+          solveNote: "解説：音階（ドレミファソラシ）を消すと「オラフレミソロシ → オフロ」！",
           unlockTitle: "3つの鍵がすべてそろった！",
-          unlockMessage: "すごい、見事に法則を見破ったね！\nツリー頂上の星がまばゆく輝いたよ。\nいよいよ、プレゼントが待つ「最終暗号」が開きます！"
+          unlockMessage: "すごい、あの法則まで見破るとは…！\nツリー頂上の星がまばゆく輝いたよ。\nいよいよ、プレゼントが眠る「最終暗号」が開きます！"
         }
       ],
 
       finalLocation: {
         eyebrow: "FINAL MYSTERY",
         badge: "★ 最終暗号：プレゼントの隠し場所 ★",
-        title: "聖夜のワードパズルを解け",
+        title: "聖夜の最終暗号を解け",
         puzzleHtml: `
-          <p class="puzzle-lead">✦ マスを英語で埋めて、赤いマスを上から読もう ✦</p>
+          <p class="puzzle-lead">✦ 3つの言葉を4マスに埋め、下の図が示す場所を探せ ✦</p>
           <div class="cipher-panel">
             <div class="cipher-row">
               <span>① 鐘</span>
-              <span class="word-slots">${buildSlots("r1", 4)}</span>
+              <span class="word-slots">${buildFinalSlots("r1", 4, 0, "1")}</span>
             </div>
             <div class="cipher-row">
-              <span>② 12月24日</span>
-              <span class="word-slots">${buildSlots("r2", 3)}</span>
+              <span>② ケーキ</span>
+              <span class="word-slots">${buildFinalSlots("r2", 4, 3, "2")}</span>
             </div>
             <div class="cipher-row">
-              <span>③ 12月</span>
-              <span class="word-slots">${buildSlots("r3", 8)}</span>
+              <span>③ カード</span>
+              <span class="word-slots">${buildFinalSlots("r3", 4, 3, "3")}</span>
             </div>
-            <div style="margin-top:10px;padding-top:9px;border-top:2px solid #e7c167;text-align:center;">
-              <div style="font-size:11px;color:#fae7b2;letter-spacing:0.14em;margin-bottom:3px;">▼ この線のさらに「下」に眠っているよ ▼</div>
-              <div style="font-size:24px;line-height:1.2;">🎁</div>
+            <div class="final-diagram">
+              <div class="final-slots">
+                <span class="f-box" id="out-1">①</span>
+                <span class="f-box" id="out-2">②</span>
+                <span class="f-box" id="out-3">③</span>
+              </div>
+              <div class="f-bar"></div>
+              <div class="f-gift">🎁</div>
             </div>
           </div>
           <p class="puzzle-body">
-            赤いマスを上から読んだ場所の<strong>「下」</strong>を探してみて。<br>
-            見つけたら最後のカードを読むか、下のボタンを押してね！
+            マスをタップして文字を試し書きできるよ。<br>
+            プレゼントを見つけたら最後のカードを読むか、下のボタンを押してね！
           </p>
         `,
-        hint1: "①は4文字（鐘＝Bから始まる）、②は3文字（クリスマスイブの「イブ」）、③は8文字（12月の英語）だよ。出た言葉の「下」に注目！",
-        hint2: "BELL・EVE・DECEMBER → 赤いマスを縦に読むと「BED（ベッド）」。その下＝「ベッドの下」をのぞいてみてね🎁",
+        hint1: "「鐘・ケーキ・カード」を日本語ではなく別の言葉（4文字）に直してマスに当てはめてみよう。",
+        hint2: "英語にすると ①BELL・②CAKE・③CARD。赤いマス①②③が下の図に入ると、ある家具の英単語になるよ。🎁の位置にも注目！",
+        hint3: "①B・②E・③D →「BED（ベッド）」の線の下に🎁＝「ベッドの下」をのぞいてみてね！",
         letterCode: "GIFT",
         letterAliases: ["ギフト", "プレゼント"]
       },
@@ -1319,19 +1415,37 @@
       }
     };
 
-    function buildSlots(rowId, count) {
+    function buildFlickTile(activeIndex, dirSymbol) {
+      let cells = "";
+      for (let i = 0; i < 9; i++) {
+        cells += `<span class="mg-cell${i === activeIndex ? " on" : ""}"></span>`;
+      }
+      return `<div class="flick-tile"><div class="mini-grid">${cells}</div><div class="flick-dir">${dirSymbol}</div></div>`;
+    }
+
+    function buildFinalSlots(rowId, count, keyIdx, keyNum) {
+      const circles = { "1": "①", "2": "②", "3": "③" };
       let html = "";
       for (let i = 0; i < count; i++) {
-        const cls = i === 0 ? "slot-input key-slot" : "slot-input";
-        const ph = i === 0 ? "?" : "";
-        html += `<input class="${cls}" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" placeholder="${ph}" data-row="${rowId}" data-idx="${i}" oninput="onSlotInput(this)" />`;
+        const isKey = i === keyIdx;
+        const cls = isKey ? "slot-input key-slot" : "slot-input";
+        const ph = isKey ? circles[keyNum] : "";
+        const bindAttr = isKey ? `data-out="${keyNum}"` : "";
+        html += `<input class="${cls}" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" placeholder="${ph}" data-row="${rowId}" data-idx="${i}" ${bindAttr} oninput="onSlotInput(this)" />`;
       }
       return html;
     }
 
     window.onSlotInput = function (el) {
-      el.value = (el.value || "").slice(-1).toUpperCase();
-      if (el.value) {
+      const ch = (el.value || "").slice(-1).toUpperCase();
+      el.value = ch;
+      const outId = el.getAttribute("data-out");
+      if (outId) {
+        const outEl = document.getElementById("out-" + outId);
+        const circles = { "1": "①", "2": "②", "3": "③" };
+        if (outEl) outEl.textContent = ch || circles[outId];
+      }
+      if (ch) {
         const next = el.nextElementSibling;
         if (next && next.classList.contains("slot-input")) next.focus();
       }
@@ -1611,11 +1725,13 @@
             </div>
             <div class="hint-area">
               <div class="hint-btns">
-                <button class="hint-btn" type="button" onclick="toggleHint(1)">ヒント①（考え方）</button>
-                <button class="hint-btn" type="button" onclick="toggleHint(2)">ヒント②（答えに近い）</button>
+                <button class="hint-btn" type="button" onclick="toggleHint(1)">ヒント①</button>
+                <button class="hint-btn" type="button" onclick="toggleHint(2)">ヒント②</button>
+                <button class="hint-btn" type="button" onclick="toggleHint(3)">ヒント③（答え）</button>
               </div>
               <div id="hintContent1" class="hint-content"><strong>ヒント①：</strong>${clue.hint1}</div>
               <div id="hintContent2" class="hint-content"><strong>ヒント②：</strong>${clue.hint2}</div>
+              <div id="hintContent3" class="hint-content"><strong>ヒント③：</strong>${clue.hint3}</div>
             </div>
           </section>
         `;
@@ -1640,11 +1756,13 @@
             <button class="btn-gold" type="button" style="margin-top:9px;padding:11px 16px;font-size:13.5px;" onclick="openQrScanner()">📷 最後のカードQRを読む</button>
             <div class="hint-area">
               <div class="hint-btns">
-                <button class="hint-btn" type="button" onclick="toggleHint(1)">ヒント①（考え方）</button>
-                <button class="hint-btn" type="button" onclick="toggleHint(2)">ヒント②（答えに近い）</button>
+                <button class="hint-btn" type="button" onclick="toggleHint(1)">ヒント①</button>
+                <button class="hint-btn" type="button" onclick="toggleHint(2)">ヒント②</button>
+                <button class="hint-btn" type="button" onclick="toggleHint(3)">ヒント③（答え）</button>
               </div>
               <div id="hintContent1" class="hint-content"><strong>ヒント①：</strong>${fl.hint1}</div>
               <div id="hintContent2" class="hint-content"><strong>ヒント②：</strong>${fl.hint2}</div>
+              <div id="hintContent3" class="hint-content"><strong>ヒント③：</strong>${fl.hint3}</div>
             </div>
           </section>
         `;
