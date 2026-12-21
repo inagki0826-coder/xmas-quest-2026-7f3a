@@ -520,13 +520,28 @@
     .hint-content.open { display: block; animation: fadeUp 0.25s ease; }
 
     /* Letter & Memory Certificate */
-    .letter-paper {
+    .handover-box {
       background: linear-gradient(180deg, #fffbf2 0%, #f5e6c8 100%);
-      color: #242f2a; border-radius: 16px; padding: 22px 17px; margin: 10px 0 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38); border: 2px solid #d4a646; text-align: left;
+      color: #242f2a; border-radius: 18px; padding: 24px 18px; margin: 10px 0 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 26px rgba(255, 217, 125, 0.28);
+      border: 2px solid #d4a646; text-align: center;
     }
-    .letter-paper p { font-family: "Shippori Mincho", serif; font-size: 14.8px; line-height: 1.98; margin: 0 0 12px; white-space: pre-line; }
-    .letter-sign { text-align: right; font-family: "Shippori Mincho", serif; font-size: 15px; margin-top: 14px; color: #8b1724; font-weight: 700; }
+    .handover-icon {
+      font-size: 40px; line-height: 1; margin-bottom: 10px;
+      display: inline-block;
+      animation: pulseSeal 2s ease-in-out infinite;
+    }
+    .handover-lead {
+      font-family: "Shippori Mincho", serif; font-size: 16px; font-weight: 700;
+      line-height: 1.85; color: #242f2a; margin: 0 0 12px;
+    }
+    .handover-call {
+      background: rgba(182, 29, 46, 0.1); border: 1.5px dashed #b61d2e;
+      border-radius: 12px; padding: 12px 12px; margin: 10px 0 14px;
+      font-family: "Shippori Mincho", serif; font-size: 16.5px; font-weight: 700;
+      line-height: 1.85; color: #8b1422;
+    }
+    .letter-sign { text-align: right; font-family: "Shippori Mincho", serif; font-size: 15px; margin-top: 10px; color: #8b1724; font-weight: 700; }
 
     .cert-card {
       background: linear-gradient(155deg, rgba(16, 44, 34, 0.85), rgba(40, 12, 20, 0.85));
@@ -727,7 +742,7 @@
     const CONFIG = {
       partnerName: "さーちゃん",
       senderName: "ソウマサンタより",
-      storageKey: "christmas_hunt_sachan_2026_v14",
+      storageKey: "christmas_hunt_sachan_2026_v15",
 
       // 伏線入りプロローグ（2カット・テンポよく読める）
       prologue: [
@@ -919,7 +934,8 @@
 
       letter: {
         title: "Merry Christmas, さーちゃん",
-        body: "さーちゃん、びっくりした？（笑）\n最初の3つで「えっ、これだけ！？」って\n思ってくれてたら大成功です！\n\n難しい暗号をぜんぶ解いてくれてありがとう。\nいつもそばで笑ってくれるさーちゃんと過ごす毎日が、\nいちばんの宝物だと思っています。\n\n今年のクリスマスも、笑顔いっぱいの\n忘れられない1日になりますように。\n\n本命のプレゼント、気に入ってもらえたらうれしいな。"
+        lead: "ぜんぶクリアおめでとう！\n最初の3つで「これだけ！？」って\nびっくりしてくれたかな？（笑）",
+        call: "最後の『本当の手紙』は、\nスマホの中じゃなくて――\nすぐそばにいるソウマサンタ本人が持っているよ。\n\n顔を上げて、「メリークリスマス！」って\n受け取ってね🎄✉️"
       }
     };
 
@@ -1719,11 +1735,13 @@
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
             ${HOLLY_SVG}
-            <div class="eyebrow">TRUE CHRISTMAS LETTER</div>
+            <div class="eyebrow">TRUE CHRISTMAS FINALE</div>
             <h1 class="serif-title">${CONFIG.letter.title}</h1>
             ${buildMascotTrioHtml(58, false, "sparkle")}
-            <div class="letter-paper">
-              <p>${CONFIG.letter.body}</p>
+            <div class="handover-box">
+              <div class="handover-icon">✉️</div>
+              <p class="handover-lead">${CONFIG.letter.lead.replace(/\n/g, "<br>")}</p>
+              <div class="handover-call">${CONFIG.letter.call.replace(/\n/g, "<br>")}</div>
               <div class="letter-sign">${CONFIG.senderName}</div>
             </div>
             <div class="cert-card">
