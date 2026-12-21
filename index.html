@@ -727,7 +727,7 @@
     const CONFIG = {
       partnerName: "さーちゃん",
       senderName: "ソウマサンタより",
-      storageKey: "christmas_hunt_sachan_2026_v11",
+      storageKey: "christmas_hunt_sachan_2026_v12",
 
       // 伏線入りプロローグ（2カット・テンポよく読める）
       prologue: [
@@ -798,14 +798,14 @@
             <div class="cipher-panel">
               <div class="kanji-formula">
                 <div class="kf-line">
-                  <span>絵</span><input id="kIn1" class="k-input" maxlength="1" placeholder="□" oninput="checkKanjiAlchemy()" /><span>・日□</span>
+                  <span>絵</span><input id="kIn1" class="k-input" maxlength="6" autocomplete="off" placeholder="□" oninput="checkKanjiAlchemy()" /><span>・日□</span>
                   <span class="eq-op">−</span>
                   <span class="k-chip">1</span>
                   <span class="eq-op">＝</span>
                   <span class="k-chip accent" id="kOut1">左</span>
                 </div>
                 <div class="kf-line">
-                  <span>素</span><input id="kIn2" class="k-input" maxlength="1" placeholder="□" oninput="checkKanjiAlchemy()" /><span>・美□</span>
+                  <span>素</span><input id="kIn2" class="k-input" maxlength="6" autocomplete="off" placeholder="□" oninput="checkKanjiAlchemy()" /><span>・美□</span>
                   <span class="eq-op">−</span>
                   <span class="k-chip">🌙</span>
                   <span class="eq-op">＝</span>
@@ -930,7 +930,7 @@
         <div class="flick-tile">
           <div class="mini-grid">${cells}</div>
           <div class="flick-dir">${dirSymbol}</div>
-          <input class="mini-memo-in" type="text" maxlength="1" placeholder="?" aria-label="メモ${slotIdx + 1}" oninput="playSfx('tap')" />
+          <input class="mini-memo-in" type="text" maxlength="4" autocomplete="off" placeholder="?" aria-label="メモ${slotIdx + 1}" oninput="playSfx('tap')" />
         </div>
       `;
     }
@@ -943,22 +943,26 @@
         const cls = isKey ? "slot-input key-slot" : "slot-input";
         const ph = isKey ? circles[keyNum] : "";
         const bindAttr = isKey ? `data-out="${keyNum}"` : "";
-        html += `<input class="${cls}" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" placeholder="${ph}" data-row="${rowId}" data-idx="${i}" ${bindAttr} oninput="onSlotInput(this)" />`;
+        html += `<input class="${cls}" type="text" maxlength="2" autocomplete="off" autocapitalize="characters" placeholder="${ph}" data-row="${rowId}" data-idx="${i}" ${bindAttr} oncompositionstart="slotComposing=true" oncompositionend="slotComposing=false;onSlotInput(this)" oninput="onSlotInput(this)" onkeydown="onSlotKeydown(event, this)" />`;
       }
       return html;
     }
 
-    // Q2 Interactive Kanji Alchemy Transmutation!
+    // Q2 Interactive Kanji Alchemy Transmutation! (IME-safe)
     let alchemyDone1 = false, alchemyDone2 = false;
     window.checkKanjiAlchemy = function () {
-      const v1 = (document.getElementById("kIn1")?.value || "").trim();
-      const v2 = (document.getElementById("kIn2")?.value || "").trim();
+      const in1 = document.getElementById("kIn1");
+      const in2 = document.getElementById("kIn2");
+      const v1 = normalizeCode(in1?.value || "");
+      const v2 = normalizeCode(in2?.value || "");
       const o1 = document.getElementById("kOut1");
       const o2 = document.getElementById("kOut2");
       const merged = document.getElementById("kMerged");
 
-      const ok1 = v1 === "本";
-      const ok2 = v2 === "肌";
+      const ok1 = v1 === "本" || v1 === "ほん";
+      const ok2 = v2 === "肌" || v2 === "はだ";
+      if (ok1 && in1 && in1.value !== "本" && v1 === "本") in1.value = "本";
+      if (ok2 && in2 && in2.value !== "肌" && v2 === "肌") in2.value = "肌";
       if (o1) {
         o1.textContent = ok1 ? "木" : "左";
         o1.classList.toggle("transmuted", ok1);
@@ -999,9 +1003,18 @@
     };
 
     let bedShimmerDone = false;
+    let slotComposing = false;
+    window.onSlotKeydown = function (e, el) {
+      if (e.key === "Backspace" && !el.value) {
+        const prev = el.previousElementSibling;
+        if (prev && prev.classList.contains("slot-input")) prev.focus();
+      }
+    };
     window.onSlotInput = function (el) {
+      if (slotComposing) return;
       playSfx("tap");
-      const ch = (el.value || "").slice(-1).toUpperCase();
+      const raw = (el.value || "").replace(/[Ａ-Ｚａ-ｚ]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+      const ch = raw.slice(-1).toUpperCase();
       el.value = ch;
       const outId = el.getAttribute("data-out");
       if (outId) {
@@ -1495,6 +1508,7 @@
     }
 
     function render() {
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
       syncTheme();
       updateHud();
       renderProgress();
@@ -1877,8 +1891,11 @@
       }
     });
 
-    // ★ エンドロール崩壊 → 裏切り演出！
+    // ★ エンドロール崩壊 → 裏切り演出！（連打ガード付き）
+    let twistRunning = false;
     window.triggerPlotTwist = function () {
+      if (twistRunning) return;
+      twistRunning = true;
       stopBgm();
       const roll = document.getElementById("staffRoll");
       if (roll) {
@@ -1927,6 +1944,7 @@
     };
 
     window.enterTrueFinal = function () {
+      twistRunning = false;
       playSfx("drumroll");
       flashScreen();
       launchFireworks(4);
@@ -1950,6 +1968,7 @@
     };
 
     window.tapTrueGift = function () {
+      if (unwrapTaps >= 3) return;
       unwrapTaps++;
       const svg = document.getElementById("unwrapGiftSvg");
       const hint = document.getElementById("unwrapHint");
@@ -2109,7 +2128,7 @@
       if (target === "intro" || target === "prologue" || typeof target === "number" || target === "fakeEnd") state.secretUnlocked = false;
       state.screen = target; saveState(); render();
     };
-    window.hostReset = function () { stopBgm(); state = defaultState(); saveState(); render(); };
+    window.hostReset = function () { twistRunning = false; stopBgm(); state = defaultState(); saveState(); render(); };
 
     // =========================================================================
     // Canvas FX: Snow + Gold Stardust + Confetti + Fireworks
