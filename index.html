@@ -43,6 +43,16 @@
       color: var(--cream);
       font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      transition: background 0.8s ease;
+    }
+
+    /* Secret Final Stage Theme Shift (Crimson & Gold Aura) */
+    body.secret-mode {
+      background:
+        radial-gradient(circle at 50% 14%, rgba(255, 212, 102, 0.36) 0%, transparent 46%),
+        radial-gradient(circle at 15% 40%, rgba(212, 34, 58, 0.48) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(231, 193, 103, 0.28) 0%, transparent 48%),
+        linear-gradient(180deg, #2a0710 0%, #1c0c14 44%, #0c1715 100%);
     }
 
     /* Warm Bokeh Lights */
@@ -68,10 +78,10 @@
 
     @keyframes floatBokeh {
       from { transform: translateY(0) scale(1); opacity: 0.16; }
-      to { transform: translateY(-18px) scale(1.12); opacity: 0.28; }
+      to { transform: translateY(-18px) scale(1.12); opacity: 0.3; }
     }
 
-    /* Subtle Santa Sleigh flying across night sky */
+    /* Santa Sleigh Silhouette */
     .santa-sky {
       position: fixed;
       top: 44px;
@@ -97,13 +107,13 @@
       100% { transform: translateX(calc(100vw + 340px)) translateY(4px); }
     }
 
-    canvas#snow {
+    canvas#fxCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
+      z-index: 25;
     }
 
     .bg-landscape {
@@ -115,6 +125,35 @@
       pointer-events: none;
       z-index: 0;
       opacity: 0.42;
+    }
+
+    /* Screen Flash & Glitch Effects */
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #fff7dc;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .flash-layer.burst {
+      opacity: 0.92;
+      transition: opacity 0.04s ease;
+    }
+
+    @keyframes glitchShake {
+      0% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+      15% { transform: translate(-8px, 3px) skew(-2deg); filter: contrast(1.6) saturate(1.8); }
+      30% { transform: translate(7px, -4px) skew(2deg); filter: invert(0.15); }
+      45% { transform: translate(-6px, -2px) skew(-1deg); filter: hue-rotate(25deg); }
+      60% { transform: translate(6px, 3px) skew(1deg); filter: contrast(1.4); }
+      80% { transform: translate(-3px, 1px) skew(0deg); }
+      100% { transform: translate(0, 0) skew(0deg); filter: none; }
+    }
+
+    body.glitching .app-shell {
+      animation: glitchShake 0.45s linear infinite;
     }
 
     /* Top Fairy Lights */
@@ -212,28 +251,31 @@
       gap: 5px;
     }
 
-    /* Progress Bar + Mini Growing Tree Badge */
+    /* Progress Bar */
     .progress-wrap {
       margin-bottom: 14px;
       display: none;
     }
-
-    .progress-wrap.visible {
-      display: block;
-    }
+    .progress-wrap.visible { display: block; }
 
     .progress-card {
       background: rgba(8, 25, 19, 0.62);
       border: 1px solid rgba(231, 193, 103, 0.3);
       border-radius: 16px;
-      padding: 10px 12px 9px;
+      padding: 10px 14px 9px;
       backdrop-filter: blur(8px);
+      transition: border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    body.secret-mode .progress-card {
+      border-color: rgba(255, 217, 125, 0.72);
+      box-shadow: 0 0 24px rgba(255, 217, 125, 0.25);
     }
 
     .progress-nodes {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: space-around;
       position: relative;
       padding: 6px 6px 0;
     }
@@ -241,8 +283,8 @@
     .progress-nodes::before {
       content: "";
       position: absolute;
-      left: 22px;
-      right: 22px;
+      left: 34px;
+      right: 34px;
       top: 56%;
       height: 1.5px;
       background: linear-gradient(90deg, rgba(231, 193, 103, 0.18), rgba(231, 193, 103, 0.52), rgba(231, 193, 103, 0.18));
@@ -263,7 +305,7 @@
       font-family: "Cormorant Garamond", serif;
       font-weight: 700;
       font-size: 14px;
-      transition: all 0.35s ease;
+      transition: all 0.4s ease;
     }
 
     .node::before {
@@ -291,6 +333,19 @@
       box-shadow: 0 0 12px rgba(231, 193, 103, 0.45);
     }
 
+    .node.secret-star {
+      background: radial-gradient(circle at 32% 28%, #fff4cc, #ff4b5e 52%, #7d0d1a 100%);
+      border-color: #fff7dc;
+      color: #fff7dc;
+      box-shadow: 0 0 24px rgba(255, 217, 125, 0.9), 0 0 38px rgba(255, 75, 94, 0.7);
+      animation: secretPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes secretPulse {
+      0%, 100% { transform: scale(1.12); }
+      50% { transform: scale(1.24); }
+    }
+
     .progress-label {
       margin-top: 7px;
       text-align: center;
@@ -299,7 +354,7 @@
       letter-spacing: 0.05em;
     }
 
-    /* Main Festive Card */
+    /* Main Card */
     .card {
       position: relative;
       background: var(--pine-card);
@@ -312,6 +367,12 @@
       animation: fadeUp 0.42s ease;
     }
 
+    body.secret-mode .card {
+      background: rgba(34, 12, 18, 0.9);
+      border-color: #ffd97d;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62), 0 0 36px rgba(231, 193, 103, 0.22);
+    }
+
     .card::after {
       content: "";
       position: absolute;
@@ -321,7 +382,6 @@
       pointer-events: none;
     }
 
-    /* Gold Corner Filigree */
     .corner {
       position: absolute;
       width: 18px;
@@ -348,9 +408,7 @@
       80% { transform: translateX(5px); }
     }
 
-    .shake {
-      animation: shake 0.36s ease;
-    }
+    .shake { animation: shake 0.36s ease; }
 
     .holly-crest {
       display: flex;
@@ -383,6 +441,13 @@
       box-shadow: 0 4px 14px rgba(176, 30, 46, 0.38);
     }
 
+    .ribbon-tag.gold-glow {
+      background: linear-gradient(135deg, #fff1c2, #dfa53f, #b57b1d);
+      color: #4a0e16;
+      border-color: #fff8e2;
+      box-shadow: 0 0 20px rgba(255, 217, 125, 0.55);
+    }
+
     .serif-title {
       font-family: "Shippori Mincho", serif;
       font-size: 22px;
@@ -402,7 +467,7 @@
       text-align: center;
     }
 
-    /* Interactive Wax Seal Envelope on Intro */
+    /* Envelope on Intro */
     .envelope-stage {
       position: relative;
       margin: 10px auto 16px;
@@ -417,10 +482,7 @@
 
     .envelope-flap {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 54px;
+      top: 0; left: 0; right: 0; height: 54px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.08));
       clip-path: polygon(0 0, 50% 100%, 100% 0);
       border-bottom: 1px solid rgba(252, 240, 200, 0.2);
@@ -487,14 +549,6 @@
       margin: 8px 0 0;
     }
 
-    .puzzle-note {
-      font-size: 11.5px;
-      color: #5b6761;
-      margin: 8px 0 0;
-      line-height: 1.55;
-    }
-
-    /* Visual Cipher Panels */
     .cipher-panel {
       background: linear-gradient(160deg, #112f24 0%, #091c15 100%);
       color: #fff8ea;
@@ -506,40 +560,7 @@
       line-height: 1.8;
     }
 
-    .eq-tiles {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .eq-tile {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(247, 224, 164, 0.45);
-      border-radius: 10px;
-      padding: 8px 10px;
-      min-width: 74px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .eq-big {
-      font-size: 22px;
-      font-weight: 700;
-      color: #ffd97d;
-      line-height: 1.2;
-    }
-
-    .eq-sub {
-      font-family: "Noto Sans JP", sans-serif;
-      font-size: 10.5px;
-      color: rgba(255, 248, 234, 0.82);
-    }
-
-    /* Q1 3x3 Smartphone Flick Grid Tiles */
+    /* Q1 3x3 Flick Grid */
     .flick-row {
       display: flex;
       justify-content: center;
@@ -586,50 +607,9 @@
       font-weight: 700;
       color: #ff9aa4;
       line-height: 1;
-      letter-spacing: 0.02em;
     }
 
-    .final-diagram {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(252, 240, 200, 0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .final-slots {
-      display: inline-flex;
-      gap: 8px;
-    }
-
-    .f-box {
-      width: 34px;
-      height: 36px;
-      border-radius: 7px;
-      background: rgba(196, 36, 56, 0.88);
-      border: 1.5px solid #ffd97d;
-      color: #fff8ea;
-      font-family: "Cormorant Garamond", serif;
-      font-size: 20px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-    }
-
-    .f-bar {
-      width: 146px;
-      height: 3px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, #e7c167, transparent);
-    }
-
-    .f-gift {
-      font-size: 26px;
-      line-height: 1.15;
-    }
-
+    /* Q2 Kanji Alchemy */
     .kanji-formula {
       display: flex;
       flex-direction: column;
@@ -655,7 +635,7 @@
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(252, 240, 200, 0.48);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       color: #fff6dc;
     }
@@ -666,55 +646,34 @@
       color: #ffe69b;
     }
 
-    /* Q3 Shift Table + Mini Gojuon Toggle */
+    .eq-op {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e7c167;
+    }
+
+    /* Q3 Rule Grid */
     .shift-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       row-gap: 5px;
       column-gap: 10px;
-      max-width: 220px;
+      max-width: 250px;
       margin: 0 auto;
       align-items: center;
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .shift-arrow { color: #e7c167; font-size: 14px; }
     .shift-q {
       color: #ffd97d;
       font-weight: 700;
-      font-size: 17px;
-      padding-top: 4px;
+      font-size: 15px;
+      padding-top: 5px;
       border-top: 1px dashed rgba(252, 240, 200, 0.3);
     }
 
-    .mini-tool-btn {
-      margin-top: 8px;
-      background: rgba(16, 47, 36, 0.1);
-      border: 1px solid rgba(16, 47, 36, 0.25);
-      color: #164433;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .gojuon-box {
-      display: none;
-      margin-top: 8px;
-      padding: 8px;
-      border-radius: 10px;
-      background: #fffdf7;
-      border: 1px solid #d8c393;
-      font-size: 11px;
-      line-height: 1.7;
-      color: #273630;
-      letter-spacing: 0.15em;
-    }
-
-    .gojuon-box.open { display: block; }
-
-    /* Q4 Interactive Crossword Slots */
+    /* Final Interactive Crossword + Spatial Diagram */
     .cipher-row {
       display: grid;
       grid-template-columns: 74px 1fr;
@@ -725,26 +684,25 @@
       border-bottom: 1px dashed rgba(252, 240, 200, 0.22);
       font-size: 12px;
     }
-
     .cipher-row:last-child { border-bottom: none; }
 
     .word-slots {
       display: inline-flex;
-      gap: 3px;
+      gap: 5px;
       align-items: center;
     }
 
     .slot-input {
-      width: 21px;
-      height: 26px;
+      width: 28px;
+      height: 30px;
       padding: 0;
-      border-radius: 5px;
+      border-radius: 6px;
       border: 1px solid rgba(252, 240, 200, 0.48);
       background: rgba(255, 255, 255, 0.1);
       color: #fff8ea;
       text-align: center;
       font-family: "Cormorant Garamond", serif;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       text-transform: uppercase;
       outline: none;
@@ -752,7 +710,7 @@
 
     .slot-input:focus {
       border-color: #ffd97d;
-      background: rgba(255, 217, 125, 0.2);
+      background: rgba(255, 217, 125, 0.22);
     }
 
     .slot-input.key-slot {
@@ -761,7 +719,129 @@
       color: #fff7dd;
     }
 
-    /* Action Area: QR Scanner + Code Input */
+    .final-diagram {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(252, 240, 200, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .final-slots { display: inline-flex; gap: 8px; }
+
+    .f-box {
+      width: 34px;
+      height: 36px;
+      border-radius: 7px;
+      background: rgba(196, 36, 56, 0.88);
+      border: 1.5px solid #ffd97d;
+      color: #fff8ea;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .f-bar {
+      width: 146px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #e7c167, transparent);
+    }
+
+    .f-gift { font-size: 26px; line-height: 1.15; }
+
+    /* Fake Ending Box */
+    .fake-summary {
+      background: rgba(255, 250, 240, 0.08);
+      border: 1px dashed rgba(231, 193, 103, 0.42);
+      border-radius: 14px;
+      padding: 14px 14px;
+      margin: 12px 0 18px;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: var(--cream-muted);
+    }
+
+    .fake-prizes {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--gold-light);
+    }
+
+    .fake-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(231, 193, 103, 0.14);
+      border: 1px solid rgba(231, 193, 103, 0.35);
+    }
+
+    /* Dramatic Plot-Twist Intermission Overlay */
+    .twist-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: radial-gradient(circle at 50% 45%, #2b0711 0%, #060808 75%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .twist-overlay.open {
+      display: flex;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .twist-line {
+      font-family: "Shippori Mincho", serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.65;
+      color: #fff8ea;
+      margin: 0 0 14px;
+      text-shadow: 0 0 24px rgba(255, 217, 125, 0.65);
+      min-height: 44px;
+    }
+
+    .twist-sub {
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: #fae7b2;
+      max-width: 340px;
+      margin: 0 0 24px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.55s ease;
+    }
+
+    .twist-sub.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .twist-btn-wrap {
+      width: 100%;
+      max-width: 300px;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: all 0.45s ease;
+    }
+
+    .twist-btn-wrap.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Action Area */
     .unlock-box {
       background: rgba(6, 20, 15, 0.56);
       border: 1px solid rgba(231, 193, 103, 0.34);
@@ -792,8 +872,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
-      color: rgba(255, 250, 242, 0.58);
+      font-size: 10.5px;
+      color: rgba(255, 250, 242, 0.6);
       margin-bottom: 9px;
     }
 
@@ -804,10 +884,7 @@
       background: rgba(231, 193, 103, 0.24);
     }
 
-    .input-row {
-      display: flex;
-      gap: 7px;
-    }
+    .input-row { display: flex; gap: 7px; }
 
     .code-input {
       flex: 1;
@@ -825,8 +902,7 @@
     }
 
     .code-input::placeholder {
-      letter-spacing: 0.04em;
-      text-transform: none;
+      letter-spacing: 0.03em;
       font-weight: 400;
       color: rgba(255, 250, 242, 0.42);
       font-size: 12.5px;
@@ -891,7 +967,19 @@
       letter-spacing: 0.08em;
       color: #460e15;
       background: linear-gradient(135deg, #fff0c2 0%, #e4b552 60%, #c89431 100%);
-      box-shadow: 0 10px 24px rgba(228, 181, 82, 0.3);
+      box-shadow: 0 10px 24px rgba(228, 181, 82, 0.34);
+      cursor: pointer;
+    }
+
+    .btn-mild {
+      width: 100%;
+      border: 1px solid rgba(231, 193, 103, 0.48);
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+      background: rgba(231, 193, 103, 0.12);
       cursor: pointer;
     }
 
@@ -902,12 +990,6 @@
       flex-direction: column;
       gap: 7px;
       align-items: center;
-    }
-
-    .eq-op {
-      font-size: 18px;
-      font-weight: 700;
-      color: #e7c167;
     }
 
     .hint-btns {
@@ -947,36 +1029,36 @@
       animation: fadeUp 0.25s ease;
     }
 
-    /* Gift Unwrap Interactive Stage */
+    /* Gift Box Wiggle */
     .gift-tap-wrap {
-      margin: 14px auto 18px;
+      margin: 12px auto 16px;
       cursor: pointer;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .gift-box-anim {
-      animation: giftWiggle 2.2s ease-in-out infinite;
-      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+      animation: giftWiggle 2.0s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(255, 217, 125, 0.35));
     }
 
     @keyframes giftWiggle {
-      0%, 76%, 100% { transform: rotate(0deg) scale(1); }
-      82% { transform: rotate(-5deg) scale(1.04); }
-      88% { transform: rotate(5deg) scale(1.04); }
-      94% { transform: rotate(-3deg) scale(1.02); }
+      0%, 72%, 100% { transform: rotate(0deg) scale(1); }
+      78% { transform: rotate(-6deg) scale(1.06); }
+      85% { transform: rotate(6deg) scale(1.06); }
+      92% { transform: rotate(-3deg) scale(1.03); }
     }
 
-    /* Letter + Detective Certificate */
+    /* Letter & Cert */
     .letter-paper {
       background: linear-gradient(180deg, #fffbf2 0%, #f5e6c8 100%);
       color: #242f2a;
       border-radius: 16px;
       padding: 24px 18px;
       margin: 12px 0 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       border: 2px solid #d4a646;
       text-align: left;
     }
@@ -1015,16 +1097,13 @@
       margin-bottom: 4px;
     }
 
-    .cert-stats {
-      font-size: 12px;
-      color: var(--cream-muted);
-    }
+    .cert-stats { font-size: 12px; color: var(--cream-muted); }
 
-    /* Overlays (Unlock & QR Camera) */
+    /* Overlays */
     .overlay {
       position: fixed;
       inset: 0;
-      z-index: 30;
+      z-index: 35;
       background: rgba(6, 15, 12, 0.88);
       backdrop-filter: blur(8px);
       display: none;
@@ -1060,7 +1139,6 @@
       line-height: 1.6;
     }
 
-    /* QR Scanner Video Frame */
     .qr-viewport {
       position: relative;
       width: 100%;
@@ -1073,11 +1151,7 @@
       margin: 10px 0 12px;
     }
 
-    .qr-viewport video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .qr-viewport video { width: 100%; height: 100%; object-fit: cover; }
 
     .qr-reticle {
       position: absolute;
@@ -1090,9 +1164,7 @@
 
     .qr-scanline {
       position: absolute;
-      left: 6%;
-      right: 6%;
-      height: 2px;
+      left: 6%; right: 6%; height: 2px;
       background: #ff4b5e;
       box-shadow: 0 0 10px #ff4b5e;
       animation: scanMove 2s ease-in-out infinite;
@@ -1131,8 +1203,8 @@
       margin-top: 10px;
       padding: 13px;
       border-radius: 14px;
-      background: rgba(0, 0, 0, 0.62);
-      border: 1px solid rgba(231, 193, 103, 0.4);
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(231, 193, 103, 0.42);
       text-align: left;
       font-size: 12px;
       color: var(--cream-muted);
@@ -1159,14 +1231,13 @@
   </style>
 </head>
 <body>
+  <div id="flashLayer" class="flash-layer" aria-hidden="true"></div>
+
   <div class="bokeh-layer" aria-hidden="true">
-    <span class="bokeh b1"></span>
-    <span class="bokeh b2"></span>
-    <span class="bokeh b3"></span>
-    <span class="bokeh b4"></span>
+    <span class="bokeh b1"></span><span class="bokeh b2"></span>
+    <span class="bokeh b3"></span><span class="bokeh b4"></span>
   </div>
 
-  <!-- Santa & Reindeer Silhouette -->
   <div class="santa-sky" aria-hidden="true">
     <svg class="santa-track" width="136" height="36" viewBox="0 0 136 36" fill="#fae7b2">
       <path d="M12 24 C16 24 22 24 26 22 L32 14 L36 14 L34 22 L42 22 C46 22 48 18 48 18 L50 20 C48 25 44 27 38 27 L14 27 C10 27 8 24 12 24 Z"/>
@@ -1182,16 +1253,14 @@
     </svg>
   </div>
 
-  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
-  <!-- Fairy Lights -->
   <div class="lights-bar" aria-hidden="true">
     <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb warm"></span>
     <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb warm"></span>
     <span class="bulb red"></span><span class="bulb gold"></span>
   </div>
 
-  <!-- Snowy Pine Landscape -->
   <svg class="bg-landscape" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,160 L0,122 Q220,82 440,118 T860,108 T1200,120 L1200,160 Z" fill="#fff7e8" opacity="0.22"/>
     <polygon points="70,145 96,65 122,145" fill="#061711"/>
@@ -1202,7 +1271,7 @@
 
   <div class="app-shell">
     <header class="top-bar">
-      <div class="brand">✦ Merry Christmas</div>
+      <div class="brand" id="brandText">✦ Merry Christmas</div>
       <button id="soundToggle" class="sound-btn" type="button" aria-label="サウンド切替">
         <span id="soundIcon">♪</span>
         <span id="soundLabel">音 ON</span>
@@ -1227,8 +1296,10 @@
           <button class="host-btn" type="button" onclick="hostJump(0)">Q1:冷蔵庫</button>
           <button class="host-btn" type="button" onclick="hostJump(1)">Q2:机</button>
           <button class="host-btn" type="button" onclick="hostJump(2)">Q3:お風呂場</button>
-          <button class="host-btn" type="button" onclick="hostJump('final')">最終:ベッドの下</button>
-          <button class="host-btn" type="button" onclick="hostJump('letter')">手紙</button>
+          <button class="host-btn" type="button" onclick="hostJump('fakeEnd')">フェイク終了</button>
+          <button class="host-btn" type="button" onclick="triggerPlotTwist()">裏切り演出テスト</button>
+          <button class="host-btn" type="button" onclick="hostJump('final')">真・ベッドの下</button>
+          <button class="host-btn" type="button" onclick="hostJump('letter')">本命手紙</button>
           <button class="host-btn" type="button" onclick="hostReset()">リセット</button>
         </div>
       </div>
@@ -1239,15 +1310,29 @@
   <div id="unlockOverlay" class="overlay" role="dialog" aria-modal="true">
     <div class="overlay-card">
       <div id="overlayTree" style="margin-bottom:6px;"></div>
-      <div class="eyebrow" id="overlayEyebrow">MYSTERY CLEAR</div>
-      <h2 class="serif-title" id="overlayTitle">暗号クリア！</h2>
+      <div class="eyebrow" id="overlayEyebrow">PRESENT GET</div>
+      <h2 class="serif-title" id="overlayTitle">プレゼント発見！</h2>
       <div class="solve-note" id="overlaySolve"></div>
       <p class="body-text" id="overlayMessage" style="margin-bottom:16px;"></p>
       <button id="overlayNextBtn" class="btn-gold" type="button">次の暗号へ</button>
     </div>
   </div>
 
-  <!-- In-App QR Camera Scanner Modal -->
+  <!-- Dramatic Plot-Twist Intermission Overlay -->
+  <div id="twistOverlay" class="twist-overlay" role="dialog" aria-modal="true">
+    <div id="twistLine" class="twist-line">……って、本気で思った？</div>
+    <p id="twistSub" class="twist-sub">
+      さっきまでの3つは、ぜんぶ<strong>前座（ダミー）</strong>でした（笑）<br><br>
+      ソウマサンタが本当に渡したかった<br>
+      「本命のクリスマスプレゼント」は、<br>
+      まだ家の中に隠してあるよ。
+    </p>
+    <div id="twistBtnWrap" class="twist-btn-wrap">
+      <button class="btn-gold" type="button" onclick="enterTrueFinal()">★ 真の最終暗号をひらく</button>
+    </div>
+  </div>
+
+  <!-- In-App QR Scanner Modal -->
   <div id="qrOverlay" class="overlay" role="dialog" aria-modal="true">
     <div class="overlay-card">
       <div class="eyebrow">QR SCANNER</div>
@@ -1264,23 +1349,24 @@
 
   <script>
     // =========================================================================
-    // ★ カスタマイズ設定（場所・暗号・手紙を自由に調整可能）
+    // ★ カスタマイズ設定（予定調和を裏切る全4ステージ構成）
     // =========================================================================
     const CONFIG = {
       partnerName: "さーちゃん",
       senderName: "ソウマサンタより",
-      storageKey: "christmas_hunt_sachan_2026_v7",
+      storageKey: "christmas_hunt_sachan_2026_v8",
 
+      // 表向きは「全3つのプレゼントを探したら終わり！」と見せかける
       clues: [
         {
           id: 1,
           code: "SNOW",
           aliases: ["すのー", "ゆき", "雪"],
           placeAnswers: ["れいぞうこ", "冷蔵庫", "れいぞう", "冷蔵", "れいとうこ", "冷凍庫", "FRIDGE", "REFRIGERATOR"],
-          placeReply: "🎉 クイズ大正解！答えは「冷蔵庫」だよ！\n冷蔵庫の扉のまわりにあるカードを探して、QRを読むか合言葉を入力してね。",
-          eyebrow: "MYSTERY 01 / 03",
+          placeReply: "🎉 クイズ大正解！答えは「冷蔵庫」だよ！\n冷蔵庫のまわりにあるプレゼントとカードを探して、QRか合言葉を入れてね。",
+          eyebrow: "PRESENT 01 / 03",
           badge: "第1の暗号：指先の地図",
-          title: "5つの記号を読み解け",
+          title: "1つ目のプレゼントを探せ",
           puzzleHtml: `
             <p class="puzzle-lead">✦ 毎日いちばん触れている「3×3の並び」を思い出せ ✦</p>
             <div class="cipher-panel">
@@ -1294,25 +1380,25 @@
             </div>
             <p class="puzzle-body">
               5つの記号はそれぞれ<strong>ひらがな1文字</strong>を表す。<br>
-              浮かび上がった場所のどこかに、1枚目のカードがあるよ。
+              浮かび上がった場所に、1つ目のプレゼントとカードがあるよ。
             </p>
           `,
           hint1: "3×3のマス目は、いま手に持っているスマホの「文字入力（日本語12キー）」の並びと同じだよ。",
           hint2: "左上が「あ」、上中が「か」、右上が「さ」…右下が「ら」。矢印はフリックする方向を表しているよ。",
           hint3: "ら(→)＝れ、あ(←)＝い、さ(↓゛)＝ぞ、あ(↑)＝う、か(↓)＝こ →「れいぞうこ（冷蔵庫）」！",
           solveNote: "解説：スマホのフリック入力で「れ・い・ぞ・う・こ（冷蔵庫）」！",
-          unlockTitle: "第1の暗号クリア！",
-          unlockMessage: "さすがさーちゃん、鋭いひらめき！\nツリーに1つ目のオーナメントが灯ったよ。\n次は「漢字の錬金術」に挑戦！"
+          unlockTitle: "1つ目のプレゼントGET！",
+          unlockMessage: "お見事さーちゃん！まずは1つ目♪\n……え？「ちょっとちっちゃくない？」って思った？\nまあまあ、まだあと2つあるから次へいこう！"
         },
         {
           id: 2,
           code: "STAR",
           aliases: ["すたー", "ほし", "星"],
           placeAnswers: ["つくえ", "机", "ですく", "DESK", "てーぶる", "TABLE"],
-          placeReply: "🎉 クイズ大正解！答えは「机」だよ！\n机のまわりにあるカードを探して、QRを読むか合言葉を入力してね。",
-          eyebrow: "MYSTERY 02 / 03",
+          placeReply: "🎉 クイズ大正解！答えは「机」だよ！\n机のまわりにあるプレゼントとカードを探して、QRか合言葉を入れてね。",
+          eyebrow: "PRESENT 02 / 03",
           badge: "第2の暗号：漢字の錬金術",
-          title: "2つの数式から1文字を生み出せ",
+          title: "2つ目のプレゼントを探せ",
           puzzleHtml: `
             <p class="puzzle-lead">✦ 空欄の漢字を当てて、パーツを引き算しよう ✦</p>
             <div class="cipher-panel">
@@ -1337,55 +1423,56 @@
               </div>
             </div>
             <p class="puzzle-body">
-              生み出された<strong>漢字1文字</strong>の場所のどこかに、<br>
-              2枚目のカードが隠されているよ。
+              生み出された<strong>漢字1文字</strong>の場所に、<br>
+              2つ目のプレゼントとカードが隠されているよ。
             </p>
           `,
           hint1: "「絵□・日□」に入る漢字1文字と、「素□・美□」に入る漢字1文字をまず見つけよう。",
           hint2: "上は「本」から「一」を引くと「木」。下は「肌」から「月」を引くと「几」が残るよ。",
           hint3: "左に「木」、右に「几」を合体させると「机」！机のまわりを探してみてね。",
           solveNote: "解説：本−一（木）＋ 肌−月（几）＝ 机！",
-          unlockTitle: "第2の暗号クリア！",
-          unlockMessage: "見事な錬金術！あと1つで最後の扉が開くよ。\n3つ目は「消えた文字の法則」を見破る暗号に挑戦！"
+          unlockTitle: "2つ目のプレゼントGET！",
+          unlockMessage: "さすが名探偵！どんどん集まってるね！\nさあ、次がいよいよ<strong>ラスト3つ目</strong>のプレゼントだよ。"
         },
         {
           id: 3,
           code: "NOEL",
           aliases: ["のえる", "くりすます", "CHRISTMAS", "XMAS"],
           placeAnswers: ["おふろ", "おふろば", "ふろ", "ふろば", "お風呂", "お風呂場", "風呂", "風呂場", "よくしつ", "浴室", "ばす", "ばするーむ", "BATH", "BATHROOM", "だついじょ", "脱衣所", "せんめんじょ", "洗面所"],
-          placeReply: "🎉 クイズ大正解！答えは「お風呂場」だよ！\n濡れない入口か鏡の近くにあるカードを探して、QRを読むか合言葉を入力してね。",
-          eyebrow: "MYSTERY 03 / 03",
-          badge: "第3の暗号：消えた文字の法則",
-          title: "ある規則で文字が消えている",
+          placeReply: "🎉 クイズ大正解！答えは「お風呂場」だよ！\n濡れない入口か鏡の近くにある最後のプレゼントとカードを探してね。",
+          eyebrow: "PRESENT 03 / 03（LAST）",
+          badge: "ラストの暗号：消えた文字の法則",
+          title: "ラスト3つ目のプレゼントを探せ",
           puzzleHtml: `
             <p class="puzzle-lead">✦ 4つの例から「消える文字の共通点」を見破れ ✦</p>
             <div class="cipher-panel">
-              <div class="shift-grid" style="max-width:250px;font-size:15px;">
+              <div class="shift-grid">
                 <span>ドラネコ</span><span class="shift-arrow">→</span><span>ネコ</span>
                 <span>ソラマメ</span><span class="shift-arrow">→</span><span>マメ</span>
                 <span>ミカン</span><span class="shift-arrow">→</span><span>カン</span>
                 <span>シラユキ</span><span class="shift-arrow">→</span><span>ユキ</span>
-                <span class="shift-q" style="font-size:14.5px;">オラフレミソロシ</span><span class="shift-arrow shift-q">→</span><span class="shift-q">？？？</span>
+                <span class="shift-q">オラフレミソロシ</span><span class="shift-arrow shift-q">→</span><span class="shift-q">？？？</span>
               </div>
             </div>
             <p class="puzzle-body">
               ？？？に浮かび上がる場所へ。<br>
-              カードは濡れないよう<strong>入口か鏡の近く</strong>にあるよ。
+              濡れないよう<strong>入口か鏡の近く</strong>にあるよ。
             </p>
           `,
           hint1: "消えている文字だけを全部抜き出してみよう。「ド・ラ・ソ・ミ・シ」…音楽に関係する並びだよ♪",
           hint2: "音階（ド・レ・ミ・ファ・ソ・ラ・シ）の文字だけがすべて消えるルールだよ。",
           hint3: "「オラフレミソロシ」から ラ・レ・ミ・ソ・シ を消すと「オフロ（お風呂場）」！",
           solveNote: "解説：音階（ドレミファソラシ）を消すと「オラフレミソロシ → オフロ」！",
-          unlockTitle: "3つの鍵がすべてそろった！",
-          unlockMessage: "すごい、あの法則まで見破るとは…！\nツリー頂上の星がまばゆく輝いたよ。\nいよいよ、プレゼントが眠る「最終暗号」が開きます！"
+          unlockTitle: "3つすべてコンプリート！",
+          unlockMessage: "すごい！あの法則まで見破ったね！\nこれで今年のプレゼントはぜんぶ発見です。\nお疲れさまでした！"
         }
       ],
 
+      // ★ 予定調和を裏切る「真の最終ステージ（ベッドの下）」
       finalLocation: {
-        eyebrow: "FINAL MYSTERY",
-        badge: "★ 最終暗号：プレゼントの隠し場所 ★",
-        title: "聖夜の最終暗号を解け",
+        eyebrow: "SECRET FINAL STAGE",
+        badge: "★ 真・最終暗号：本命の隠し場所 ★",
+        title: "本当のクリスマスプレゼントへ",
         puzzleHtml: `
           <p class="puzzle-lead">✦ 3つの言葉を4マスに埋め、下の図が示す場所を探せ ✦</p>
           <div class="cipher-panel">
@@ -1413,7 +1500,7 @@
           </div>
           <p class="puzzle-body">
             マスをタップして文字を試し書きできるよ。<br>
-            プレゼントを見つけたら最後のカードを読むか、下のボタンを押してね！
+            本命を見つけたら最後のカードを読むか、下のボタンを押してね！
           </p>
         `,
         hint1: "「鐘・ケーキ・カード」を日本語ではなく別の言葉（4文字）に直してマスに当てはめてみよう。",
@@ -1422,12 +1509,12 @@
         letterCode: "GIFT",
         letterAliases: ["ぎふと", "ぷれぜんと", "PRESENT", "おくりもの", "贈り物"],
         placeAnswers: ["べっどのした", "べっとのした", "ベッドの下", "ベットの下", "べっどした", "べっとした", "ベッド下", "ベット下", "べっど", "べっと", "BED", "UNDERBED", "UNDER THE BED"],
-        placeReply: "🎉 最終クイズ大正解！答えは「ベッドの下」だよ！\nベッドの下をのぞいて、プレゼントと最後のカードを見つけてね🎁"
+        placeReply: "🎉 真の最終暗号クリア！答えは「ベッドの下」だよ！\nベッドの下をのぞいて、本命のプレゼントと最後のカードを見つけてね🎁"
       },
 
       letter: {
         title: "Merry Christmas, さーちゃん",
-        body: "さーちゃん、難しい暗号ぜんぶクリアおつかれさま！\n\nいつもそばにいてくれてありがとう。\nさーちゃんと一緒に過ごす毎日が、\nいちばんの贈り物だと思っています。\n\n今年のクリスマスも、笑顔いっぱいの\n素敵な時間になりますように。\n\nプレゼント、気に入ってもらえたらうれしいな。"
+        body: "さーちゃん、びっくりした？（笑）\n最初の3つで「えっ、これだけ！？」って\n思ってくれてたら大成功です！\n\n難しい暗号をぜんぶ解いてくれてありがとう。\nいつもそばで笑ってくれるさーちゃんと過ごす毎日が、\nいちばんの宝物だと思っています。\n\n今年のクリスマスも、笑顔いっぱいの\n忘れられない1日になりますように。\n\n本命のプレゼント、気に入ってもらえたらうれしいな。"
       }
     };
 
@@ -1453,6 +1540,7 @@
     }
 
     window.onSlotInput = function (el) {
+      playSfx("tap");
       const ch = (el.value || "").slice(-1).toUpperCase();
       el.value = ch;
       const outId = el.getAttribute("data-out");
@@ -1467,13 +1555,8 @@
       }
     };
 
-    window.toggleGojuon = function () {
-      const box = document.getElementById("gojuonBox");
-      if (box) box.classList.toggle("open");
-    };
-
     // =========================================================================
-    // SVG Graphics (Holly, Growing Tree, Gift Box)
+    // SVG Graphics
     // =========================================================================
     const HOLLY_SVG = `
       <div class="holly-crest" aria-hidden="true">
@@ -1487,16 +1570,16 @@
       </div>
     `;
 
-    function buildTreeSvg(litCount = 3, size = 104) {
-      const starLit = litCount >= 3;
+    function buildTreeSvg(litCount = 3, size = 96) {
+      const starLit = litCount >= 4;
       const o1 = litCount >= 1;
       const o2 = litCount >= 2;
       const o3 = litCount >= 3;
-      const o4 = litCount >= 3;
+      const o4 = litCount >= 4;
       return `
         <svg width="${size}" height="${Math.round(size * 1.05)}" viewBox="0 0 108 114" fill="none" aria-hidden="true">
           <polygon points="54,3 57.5,12.5 67.5,13 59.5,19.5 62.5,29 54,23.2 45.5,29 48.5,19.5 40.5,13 50.5,12.5"
-            fill="${starLit ? "#ffe07d" : "rgba(255,224,125,0.28)"}" stroke="#fcf0c8" stroke-width="${starLit ? "1" : "0.6"}"/>
+            fill="${starLit ? "#ffe07d" : "rgba(255,224,125,0.28)"}" stroke="#fcf0c8" stroke-width="${starLit ? "1.1" : "0.6"}"/>
           <polygon points="54,20 30,52 78,52" fill="#1a6347" stroke="#e7c167" stroke-width="1.2"/>
           <polygon points="54,39 22,76 86,76" fill="#14523b" stroke="#e7c167" stroke-width="1.2"/>
           <polygon points="54,58 14,98 94,98" fill="#0f412f" stroke="#e7c167" stroke-width="1.2"/>
@@ -1516,7 +1599,7 @@
     }
 
     const GIFT_SVG = `
-      <svg class="gift-box-anim" width="92" height="92" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <svg class="gift-box-anim" width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
         <rect x="16" y="38" width="64" height="46" rx="8" fill="#b81f30" stroke="#f7dd95" stroke-width="2"/>
         <rect x="12" y="28" width="72" height="14" rx="5" fill="#d83244" stroke="#f7dd95" stroke-width="2"/>
         <rect x="42" y="28" width="12" height="56" fill="#e7c167"/>
@@ -1527,7 +1610,7 @@
     `;
 
     // =========================================================================
-    // Audio (やさしいクリスマスオルゴール・We Wish You a Merry Christmas 収録)
+    // Rich Web Audio SE & Music Box Synthesizer
     // =========================================================================
     let soundEnabled = true;
     let audioCtx = null;
@@ -1540,17 +1623,113 @@
       return audioCtx;
     }
 
-    function playChime(type = "unlock") {
+    function playTone(ctx, freq, startOffset, dur, vol = 0.09, wave = "triangle", slideTo = null) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, now + startOffset + dur);
+      }
+      gain.gain.setValueAtTime(0.001, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.05);
+    }
+
+    function playNoiseBurst(ctx, startOffset, dur, vol = 0.07, filterFreq = 1200) {
+      const sampleRate = ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, Math.floor(sampleRate * dur), sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(filterFreq, ctx.currentTime + startOffset);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(ctx.currentTime + startOffset);
+    }
+
+    function playSfx(type = "tap") {
       if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
 
-      // [freq, startSec, duration]
-      const songs = {
-        start: [[523.25, 0, 0.5], [659.25, 0.1, 0.5], [783.99, 0.2, 0.55], [1046.5, 0.32, 0.8]],
-        unlock: [[659.25, 0, 0.3], [783.99, 0.1, 0.3], [987.77, 0.2, 0.35], [1318.51, 0.32, 0.75]],
-        // "We Wish You a Merry Christmas" music box phrase
-        finale: [
+      if (type === "tap") {
+        playTone(ctx, 1180, 0, 0.09, 0.04, "sine");
+        return;
+      }
+      if (type === "start") {
+        [[523.25, 0], [659.25, 0.08], [783.99, 0.16], [1046.5, 0.25]].forEach(([f, t]) =>
+          playTone(ctx, f, t, 0.55, 0.09, "triangle")
+        );
+        return;
+      }
+      if (type === "correctPlace") {
+        // Pin-Pon!
+        playTone(ctx, 783.99, 0, 0.22, 0.1, "sine");
+        playTone(ctx, 1046.5, 0.16, 0.52, 0.11, "triangle");
+        return;
+      }
+      if (type === "wrong") {
+        playTone(ctx, 210, 0, 0.16, 0.09, "sawtooth", 185);
+        playTone(ctx, 175, 0.14, 0.22, 0.09, "sawtooth", 150);
+        return;
+      }
+      if (type === "unlockSmall") {
+        // Light cheerful mini-jingle
+        [[587.33, 0, 0.2], [739.99, 0.09, 0.2], [880, 0.18, 0.25], [1174.66, 0.28, 0.55]].forEach(([f, t, d]) =>
+          playTone(ctx, f, t, d, 0.09, "triangle")
+        );
+        return;
+      }
+      if (type === "fakeClear") {
+        // Slightly anti-climactic comic fanfare ("Ta-ta-taa... poyon~")
+        playTone(ctx, 523.25, 0.00, 0.18, 0.09, "triangle");
+        playTone(ctx, 659.25, 0.14, 0.18, 0.09, "triangle");
+        playTone(ctx, 783.99, 0.28, 0.34, 0.09, "triangle");
+        playTone(ctx, 493.88, 0.62, 0.45, 0.08, "sine", 370);
+        return;
+      }
+      if (type === "plotTwist") {
+        // Heartbeat thump -> Glitch static -> Dramatic rising sweep -> Golden chord!
+        playTone(ctx, 88, 0.00, 0.28, 0.2, "sine", 42);
+        playNoiseBurst(ctx, 0.18, 0.24, 0.12, 2200);
+        playTone(ctx, 190, 0.45, 0.85, 0.12, "sawtooth", 960);
+        playNoiseBurst(ctx, 1.25, 0.35, 0.11, 4000);
+        // Radiant Christmas fanfare chord
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, idx) => {
+          playTone(ctx, f, 1.28 + idx * 0.03, 1.4, 0.095, "triangle");
+        });
+        return;
+      }
+      if (type === "drumroll") {
+        for (let i = 0; i < 14; i++) {
+          playNoiseBurst(ctx, i * 0.065, 0.055, 0.035 + i * 0.004, 1500 + i * 90);
+        }
+        playNoiseBurst(ctx, 0.94, 0.65, 0.14, 5200);
+        [523.25, 783.99, 1046.5, 1567.98].forEach((f) => playTone(ctx, f, 0.94, 1.1, 0.1, "triangle"));
+        return;
+      }
+      if (type === "firework") {
+        playTone(ctx, 420, 0, 0.32, 0.05, "sine", 1320);
+        playNoiseBurst(ctx, 0.33, 0.48, 0.13, 900);
+        playTone(ctx, 120, 0.33, 0.25, 0.16, "sine", 48);
+        return;
+      }
+      if (type === "finale") {
+        // Two-part rich Music Box: "We Wish You a Merry Christmas" + Warm Harmony Bass
+        const melody = [
           [523.25, 0.00, 0.32], [698.46, 0.24, 0.34], [698.46, 0.48, 0.18], [783.99, 0.62, 0.18],
           [698.46, 0.76, 0.18], [659.25, 0.90, 0.18], [587.33, 1.04, 0.34], [587.33, 1.30, 0.34],
           [587.33, 1.56, 0.32], [783.99, 1.80, 0.34], [783.99, 2.04, 0.18], [880.00, 2.18, 0.18],
@@ -1558,43 +1737,36 @@
           [523.25, 3.24, 0.32], [880.00, 3.48, 0.34], [880.00, 3.72, 0.18], [987.77, 3.86, 0.18],
           [880.00, 4.00, 0.18], [783.99, 4.14, 0.18], [698.46, 4.28, 0.38], [587.33, 4.58, 0.38],
           [523.25, 4.86, 0.20], [523.25, 5.02, 0.20], [587.33, 5.18, 0.34], [783.99, 5.44, 0.34],
-          [659.25, 5.70, 0.36], [698.46, 5.98, 1.10]
-        ],
-        error: [[250, 0, 0.22], [205, 0.14, 0.28]]
-      };
-
-      const notes = songs[type] || songs.unlock;
-      const now = ctx.currentTime;
-
-      notes.forEach(([freq, offset, dur]) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type === "error" ? "sine" : "triangle";
-        osc.frequency.setValueAtTime(freq, now + offset);
-        gain.gain.setValueAtTime(0.001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.1, now + offset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + dur + 0.05);
-      });
+          [659.25, 5.70, 0.36], [698.46, 5.98, 1.35]
+        ];
+        const bass = [
+          [174.61, 0.24, 0.78], [146.83, 1.04, 0.72], [196.00, 1.80, 0.78],
+          [130.81, 2.60, 0.85], [220.00, 3.48, 0.78], [233.08, 4.28, 0.84],
+          [196.00, 5.18, 0.50], [130.81, 5.70, 0.30], [174.61, 5.98, 1.40]
+        ];
+        melody.forEach(([f, t, d]) => playTone(ctx, f, t, d, 0.095, "triangle"));
+        bass.forEach(([f, t, d]) => playTone(ctx, f, t, d, 0.065, "sine"));
+        // Subtle firework pops at start & end
+        playNoiseBurst(ctx, 0.04, 0.32, 0.08, 1400);
+        playNoiseBurst(ctx, 5.98, 0.45, 0.09, 1200);
+      }
     }
 
     document.getElementById("soundToggle").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       document.getElementById("soundLabel").textContent = soundEnabled ? "音 ON" : "音 OFF";
       document.getElementById("soundIcon").textContent = soundEnabled ? "♪" : "×";
-      if (soundEnabled) playChime("start");
+      if (soundEnabled) playSfx("start");
     });
 
     // =========================================================================
-    // State Management (with Clear Timer & Hint Counter)
+    // State Management
     // =========================================================================
     function defaultState() {
       return {
         screen: "intro",
         unlockedCount: 0,
+        secretUnlocked: false,
         startedAt: null,
         finishedAt: null,
         hintsUsed: 0
@@ -1658,6 +1830,12 @@
       return "しあわせ見つけ名人 ★★★☆☆";
     }
 
+    function syncTheme() {
+      const isSecret = state.secretUnlocked || state.screen === "final" || state.screen === "letter";
+      document.body.classList.toggle("secret-mode", isSecret);
+      document.getElementById("brandText").textContent = isSecret ? "★ TRUE CHRISTMAS" : "✦ Merry Christmas";
+    }
+
     // =========================================================================
     // Rendering
     // =========================================================================
@@ -1672,20 +1850,24 @@
       }
 
       wrap.classList.add("visible");
-      const total = CONFIG.clues.length + 1;
+      const showSecretNode = state.secretUnlocked || state.screen === "final" || state.screen === "letter";
+      const total = showSecretNode ? 4 : 3; // Before plot twist: ONLY 3 nodes!
       let html = "";
 
       for (let i = 0; i < total; i++) {
-        const isFinalNode = i === CONFIG.clues.length;
+        const isSecret = i === 3;
         let cls = "node";
-        let symbol = isFinalNode ? "★" : String(i + 1);
+        let symbol = isSecret ? "★" : String(i + 1);
 
         if (state.screen === "letter") {
-          cls += " done";
-          symbol = isFinalNode ? "★" : "✓";
+          cls += isSecret ? " secret-star" : " done";
+          symbol = isSecret ? "★" : "✓";
         } else if (state.screen === "final") {
-          if (i < CONFIG.clues.length) { cls += " done"; symbol = "✓"; }
-          else { cls += " active"; }
+          if (i < 3) { cls += " done"; symbol = "✓"; }
+          else { cls += " secret-star"; }
+        } else if (state.screen === "fakeEnd") {
+          cls += " done";
+          symbol = "✓";
         } else if (typeof state.screen === "number") {
           if (i < state.screen) { cls += " done"; symbol = "✓"; }
           else if (i === state.screen) { cls += " active"; }
@@ -1696,15 +1878,18 @@
       nodesEl.innerHTML = html;
 
       if (state.screen === "letter") {
-        labelEl.textContent = "✦ MERRY CHRISTMAS — すべての謎を解きました ✦";
+        labelEl.textContent = "★ TRUE COMPLETE — 本命プレゼント発見！ ★";
       } else if (state.screen === "final") {
-        labelEl.textContent = "★ FINAL — 最後の暗号が解放されました";
+        labelEl.textContent = "★ SECRET STAGE — 本当の最終暗号が解放されました";
+      } else if (state.screen === "fakeEnd") {
+        labelEl.textContent = "🎉 ALL CLEAR — 3/3 コンプリート！";
       } else {
-        labelEl.textContent = `灯したオーナメント：${state.screen} / ${CONFIG.clues.length}`;
+        labelEl.textContent = `見つけたプレゼント：${state.screen} / 3`;
       }
     }
 
     function render() {
+      syncTheme();
       renderProgress();
       const root = document.getElementById("screenRoot");
 
@@ -1722,10 +1907,9 @@
               <p class="envelope-sub">✦ ソウマサンタからの招待状を開く ✦</p>
             </div>
             <p class="body-text">
-              家の中のどこかに、<br>
-              ${CONFIG.partnerName}へのクリスマスプレゼントを隠しました。<br>
-              3つの<strong>暗号クイズ</strong>を解いて鍵を集めると、<br>
-              プレゼントが眠る「最後の暗号」が開きます。
+              家の中に、${CONFIG.partnerName}への<br>
+              <strong>3つのクリスマスプレゼント</strong>を隠しました。<br>
+              暗号クイズを解いて、全部見つけてね！
             </p>
             <button class="btn-primary" type="button" onclick="startHunt()">🎄 宝探しをはじめる</button>
           </section>
@@ -1746,7 +1930,7 @@
             <div class="puzzle-box">${clue.puzzleHtml}</div>
             <div class="unlock-box">
               <button class="btn-qr" type="button" onclick="openQrScanner()">📷 見つけたカードのQRを読む</button>
-              <div class="or-sep">または 答え・合言葉を入力（ひらがな・カタカナ・漢字・英語OK）</div>
+              <div class="or-sep">または 答え・合言葉（ひらがな・カタカナ・漢字・英語OK）</div>
               <form class="input-row" onsubmit="handleCodeSubmit(event)">
                 <input id="codeInput" class="code-input" type="text" autocomplete="off" placeholder="答え または カードの合言葉" />
                 <button class="btn-submit" type="submit">判定</button>
@@ -1768,15 +1952,43 @@
         return;
       }
 
-      if (state.screen === "final") {
-        const fl = CONFIG.finalLocation;
+      // ★ フェイク・エンディング（予定調和：「えっ、これだけで終わり！？」）
+      if (state.screen === "fakeEnd") {
         root.innerHTML = `
           <section class="card" style="text-align:center;">
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
             ${HOLLY_SVG}
+            <div class="eyebrow">CONGRATULATIONS!</div>
+            <h1 class="serif-title">全3問クリア！<br>メリークリスマス♪</h1>
+            <div style="display:flex;justify-content:center;margin:4px 0 8px;">${buildTreeSvg(3, 88)}</div>
+            <div class="fake-summary">
+              <div class="fake-prizes">
+                <span class="fake-chip">🎁 ①冷蔵庫</span>
+                <span class="fake-chip">🎁 ②机</span>
+                <span class="fake-chip">🎁 ③お風呂場</span>
+              </div>
+              さーちゃん、宝探しおつかれさま！<br>
+              3つのプレゼントぜんぶ見つけられたね。<br>
+              気に入ってくれたかな？（笑）<br><br>
+              今年のクリスマス宝探しはこれでおしまいです！
+            </div>
+            <button class="btn-mild" type="button" onclick="triggerPlotTwist()">おわる（ありがとう！）</button>
+          </section>
+        `;
+        return;
+      }
+
+      // ★ 真の最終ステージ（ベッドの下）
+      if (state.screen === "final") {
+        const fl = CONFIG.finalLocation;
+        root.innerHTML = `
+          <section class="card" id="clueCard" style="text-align:center;">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            ${HOLLY_SVG}
             <div class="eyebrow">${fl.eyebrow}</div>
-            <div class="ribbon-tag">${fl.badge}</div>
+            <div class="ribbon-tag gold-glow">${fl.badge}</div>
             <h1 class="serif-title">${fl.title}</h1>
             <div class="puzzle-box">${fl.puzzleHtml}</div>
             <div class="gift-tap-wrap" onclick="openLetter()">
@@ -1784,14 +1996,14 @@
             </div>
             <div class="unlock-box" style="margin-bottom:12px;">
               <button class="btn-qr" type="button" onclick="openQrScanner()">📷 最後のカードQRを読む</button>
-              <div class="or-sep">または 答え・合言葉を入力（ひらがな・カタカナ・漢字・英語OK）</div>
+              <div class="or-sep">または 答え・合言葉（ひらがな・カタカナ・漢字・英語OK）</div>
               <form class="input-row" onsubmit="handleFinalSubmit(event)">
                 <input id="finalInput" class="code-input" type="text" autocomplete="off" placeholder="答え または 合言葉（GIFT）" />
                 <button class="btn-submit" type="submit">判定</button>
               </form>
               <div id="finalMsg" class="error-msg"></div>
             </div>
-            <button class="btn-primary" type="button" onclick="openLetter()">🎁 プレゼントを見つけた！（手紙を開く）</button>
+            <button class="btn-primary" type="button" onclick="openLetter()">🎁 本命を見つけた！（手紙を開く）</button>
             <div class="hint-area">
               <div class="hint-btns">
                 <button class="hint-btn" type="button" onclick="toggleHint(1)">ヒント①</button>
@@ -1807,6 +2019,7 @@
         return;
       }
 
+      // ★ 真のフィナーレ（ソウマサンタからの手紙）
       if (state.screen === "letter") {
         const elapsed = state.startedAt && state.finishedAt ? formatDuration(state.finishedAt - state.startedAt) : "—";
         root.innerHTML = `
@@ -1814,9 +2027,9 @@
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
             ${HOLLY_SVG}
-            <div class="eyebrow">CHRISTMAS LETTER</div>
+            <div class="eyebrow">TRUE CHRISTMAS LETTER</div>
             <h1 class="serif-title">${CONFIG.letter.title}</h1>
-            <div style="display:flex;justify-content:center;margin:2px 0 8px;">${buildTreeSvg(4, 86)}</div>
+            <div style="display:flex;justify-content:center;margin:2px 0 8px;">${buildTreeSvg(4, 90)}</div>
             <div class="letter-paper">
               <p>${CONFIG.letter.body}</p>
               <div class="letter-sign">${CONFIG.senderName}</div>
@@ -1825,7 +2038,7 @@
               <div class="cert-rank">${getDetectiveRank()}</div>
               <div class="cert-stats">クリアタイム：${elapsed} ／ ヒント使用：${state.hintsUsed}回</div>
             </div>
-            <button class="btn-gold" type="button" onclick="playChime('finale');burstSparkles(55);">♪ オルゴールをもういちど聴く</button>
+            <button class="btn-gold" type="button" onclick="playSfx('finale');launchFireworks(5);">🎆 オルゴール＆花火をもういちど</button>
             <button class="hint-btn" type="button" style="margin-top:10px;" onclick="hostReset()">最初からもう一度遊ぶ</button>
           </section>
         `;
@@ -1833,11 +2046,17 @@
     }
 
     // =========================================================================
-    // Interactions
+    // Interactions & Plot Twist Sequence
     // =========================================================================
+    function flashScreen() {
+      const el = document.getElementById("flashLayer");
+      el.classList.add("burst");
+      setTimeout(() => el.classList.remove("burst"), 140);
+    }
+
     function startHunt() {
-      playChime("start");
-      burstSparkles(34);
+      playSfx("start");
+      burstSparkles(36);
       if (navigator.vibrate) navigator.vibrate(25);
       state.screen = 0;
       if (!state.startedAt) state.startedAt = Date.now();
@@ -1847,6 +2066,7 @@
     }
 
     function toggleHint(level) {
+      playSfx("tap");
       const el = document.getElementById("hintContent" + level);
       if (!el) return;
       const wasOpen = el.classList.contains("open");
@@ -1876,15 +2096,15 @@
         if (errorEl) { errorEl.className = "error-msg"; errorEl.textContent = ""; }
         unlockCurrentClue(state.screen);
       } else if (matchesPlace(clue, value)) {
-        playChime("start");
-        burstSparkles(22);
+        playSfx("correctPlace");
+        burstSparkles(26);
         if (navigator.vibrate) navigator.vibrate(25);
         if (errorEl) {
           errorEl.className = "error-msg answer-ok";
           errorEl.innerHTML = clue.placeReply.replace(/\n/g, "<br>");
         }
       } else {
-        playChime("error");
+        playSfx("wrong");
         if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
         triggerShake();
         if (errorEl) {
@@ -1904,16 +2124,17 @@
       if (matchesLetterCode(value)) {
         openLetter();
       } else if (matchesPlace(fl, value)) {
-        playChime("start");
-        burstSparkles(35);
-        if (navigator.vibrate) navigator.vibrate(25);
+        playSfx("correctPlace");
+        launchFireworks(2);
+        if (navigator.vibrate) navigator.vibrate(30);
         if (msgEl) {
           msgEl.className = "error-msg answer-ok";
           msgEl.innerHTML = fl.placeReply.replace(/\n/g, "<br>");
         }
       } else {
-        playChime("error");
+        playSfx("wrong");
         if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+        triggerShake();
         if (msgEl) {
           msgEl.className = "error-msg";
           msgEl.textContent = "ちがうみたい。最終暗号の答えか、最後のカードの合言葉を確認してね。";
@@ -1923,25 +2144,27 @@
 
     function unlockCurrentClue(stepIdx) {
       const clue = CONFIG.clues[stepIdx];
-      const isLastClue = stepIdx === CONFIG.clues.length - 1;
-      playChime(isLastClue ? "finale" : "unlock");
-      burstSparkles(isLastClue ? 70 : 38);
-      if (navigator.vibrate) navigator.vibrate(isLastClue ? [35, 30, 60] : 30);
+      const isThird = stepIdx === CONFIG.clues.length - 1;
+      playSfx(isThird ? "fakeClear" : "unlockSmall");
+      burstSparkles(isThird ? 28 : 34);
+      if (navigator.vibrate) navigator.vibrate(isThird ? [30, 60, 30] : 25);
 
       state.unlockedCount = Math.max(state.unlockedCount, stepIdx + 1);
-      pendingNextScreen = isLastClue ? "final" : stepIdx + 1;
+      // 3rd clue leads to the FAKE ending first!
+      pendingNextScreen = isThird ? "fakeEnd" : stepIdx + 1;
       saveState();
 
       document.getElementById("overlayTree").innerHTML = buildTreeSvg(stepIdx + 1, 78);
-      document.getElementById("overlayEyebrow").textContent = isLastClue ? "ALL MYSTERIES SOLVED" : `MYSTERY 0${stepIdx + 1} CLEAR`;
+      document.getElementById("overlayEyebrow").textContent = isThird ? "ALL 3 PRESENTS GET!" : `PRESENT 0${stepIdx + 1} GET`;
       document.getElementById("overlayTitle").textContent = clue.unlockTitle;
       document.getElementById("overlaySolve").textContent = clue.solveNote;
       document.getElementById("overlayMessage").innerHTML = clue.unlockMessage.replace(/\n/g, "<br>");
-      document.getElementById("overlayNextBtn").textContent = isLastClue ? "★ 最終暗号を見る" : "次の暗号へすすむ";
+      document.getElementById("overlayNextBtn").textContent = isThird ? "エンディングへ" : "次の暗号へすすむ";
       document.getElementById("unlockOverlay").classList.add("open");
     }
 
     document.getElementById("overlayNextBtn").addEventListener("click", () => {
+      playSfx("tap");
       document.getElementById("unlockOverlay").classList.remove("open");
       if (pendingNextScreen !== null) {
         state.screen = pendingNextScreen;
@@ -1952,11 +2175,64 @@
       }
     });
 
+    // ★ 予定調和を裏切る演出シーケンス！
+    window.triggerPlotTwist = function () {
+      document.body.classList.add("glitching");
+      playSfx("plotTwist");
+      if (navigator.vibrate) navigator.vibrate([80, 50, 80, 50, 140]);
+
+      const overlay = document.getElementById("twistOverlay");
+      const lineEl = document.getElementById("twistLine");
+      const subEl = document.getElementById("twistSub");
+      const btnWrap = document.getElementById("twistBtnWrap");
+
+      subEl.classList.remove("show");
+      btnWrap.classList.remove("show");
+      lineEl.textContent = "……ちょっと待って。";
+
+      setTimeout(() => {
+        flashScreen();
+        document.body.classList.remove("glitching");
+        overlay.classList.add("open");
+      }, 420);
+
+      setTimeout(() => {
+        flashScreen();
+        lineEl.innerHTML = "……って、<br>本気で思った？";
+        burstSparkles(75);
+        launchFireworks(3);
+      }, 1280);
+
+      setTimeout(() => {
+        subEl.classList.add("show");
+      }, 1950);
+
+      setTimeout(() => {
+        btnWrap.classList.add("show");
+      }, 2750);
+    };
+
+    window.enterTrueFinal = function () {
+      playSfx("drumroll");
+      flashScreen();
+      launchFireworks(4);
+      if (navigator.vibrate) navigator.vibrate([40, 30, 80]);
+      document.getElementById("twistOverlay").classList.remove("open");
+      state.secretUnlocked = true;
+      state.screen = "final";
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     function openLetter() {
-      playChime("finale");
-      burstSparkles(85);
-      if (navigator.vibrate) navigator.vibrate([30, 30, 80]);
+      playSfx("finale");
+      flashScreen();
+      burstSparkles(90);
+      launchFireworks(6);
+      if (navigator.vibrate) navigator.vibrate([40, 30, 90]);
       if (!state.finishedAt) state.finishedAt = Date.now();
+      state.secretUnlocked = true;
       state.screen = "letter";
       saveState();
       render();
@@ -1964,7 +2240,7 @@
     }
 
     // =========================================================================
-    // In-App QR Scanner (jsQR + getUserMedia)
+    // In-App QR Scanner
     // =========================================================================
     let qrStream = null;
     let qrRaf = null;
@@ -2012,6 +2288,7 @@
     }
 
     window.openQrScanner = async function () {
+      playSfx("tap");
       const overlay = document.getElementById("qrOverlay");
       const statusEl = document.getElementById("qrStatus");
       const video = document.getElementById("qrVideo");
@@ -2022,7 +2299,7 @@
       statusEl.textContent = "カメラを起動しています…";
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = "このブラウザではアプリ内カメラが使えません。スマホ標準カメラでQRを読むか、合言葉を入力してね。";
+        statusEl.textContent = "このブラウザではアプリ内カメラが使えません。標準カメラでQRを読むか、合言葉を入力してね。";
         return;
       }
 
@@ -2068,9 +2345,7 @@
       if (video) video.srcObject = null;
     };
 
-    // =========================================================================
-    // URL Query Unlock (?key=...)
-    // =========================================================================
+    // URL Query Unlock
     function checkUrlKey() {
       const params = new URLSearchParams(window.location.search);
       const rawKey = params.get("key");
@@ -2083,10 +2358,12 @@
 
       if (matchesLetterCode(rawKey)) {
         state.unlockedCount = CONFIG.clues.length;
+        state.secretUnlocked = true;
         if (!state.finishedAt) state.finishedAt = Date.now();
         state.screen = "letter";
         saveState();
         render();
+        setTimeout(() => launchFireworks(5), 350);
         return;
       }
 
@@ -2113,6 +2390,8 @@
     });
 
     window.hostJump = function (target) {
+      if (target === "final" || target === "letter") state.secretUnlocked = true;
+      if (target === "intro" || typeof target === "number" || target === "fakeEnd") state.secretUnlocked = false;
       state.screen = target;
       saveState();
       render();
@@ -2125,9 +2404,11 @@
     };
 
     // =========================================================================
-    // Snowfall + Sparkle Confetti + Tap Snowflake Burst
+    // Canvas FX: Snowfall + Gold Stardust + Confetti + Fireworks
     // =========================================================================
     const sparkles = [];
+    const fireworks = [];
+
     function burstSparkles(count = 36, originX = null, originY = null) {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -2136,17 +2417,49 @@
       const cy = originY !== null ? originY : h * 0.42;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 5.2 + 1.8;
+        const speed = Math.random() * 5.6 + 1.8;
         sparkles.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2.0,
-          size: Math.random() * 4.5 + 2.4,
+          vy: Math.sin(angle) * speed - 2.2,
+          size: Math.random() * 4.8 + 2.4,
           color: colors[i % colors.length],
           life: 1,
-          decay: Math.random() * 0.015 + 0.012
+          decay: Math.random() * 0.014 + 0.01
         });
+      }
+    }
+
+    function launchFireworks(rounds = 3) {
+      const palettes = [
+        ["#ffd97d", "#fff6d6", "#ff9b42"],
+        ["#ff4b5e", "#ff9aa4", "#ffd97d"],
+        ["#4be89e", "#a8ffcf", "#fff6d6"]
+      ];
+      for (let r = 0; r < rounds; r++) {
+        setTimeout(() => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const cx = w * (0.2 + Math.random() * 0.6);
+          const cy = h * (0.16 + Math.random() * 0.34);
+          const pal = palettes[r % palettes.length];
+          if (r < 2) playSfx("firework");
+          for (let i = 0; i < 42; i++) {
+            const ang = (Math.PI * 2 * i) / 42 + (Math.random() * 0.12 - 0.06);
+            const spd = Math.random() * 4.2 + 1.4;
+            fireworks.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              r: Math.random() * 2.4 + 1.4,
+              color: pal[i % pal.length],
+              life: 1,
+              decay: Math.random() * 0.014 + 0.012
+            });
+          }
+        }, r * 360);
       }
     }
 
@@ -2155,8 +2468,8 @@
       burstSparkles(7, e.clientX, e.clientY);
     });
 
-    (function initSnow() {
-      const canvas = document.getElementById("snow");
+    (function initCanvasFx() {
+      const canvas = document.getElementById("fxCanvas");
       const ctx = canvas.getContext("2d");
       let w = (canvas.width = window.innerWidth);
       let h = (canvas.height = window.innerHeight);
@@ -2166,17 +2479,20 @@
         h = canvas.height = window.innerHeight;
       });
 
-      const flakes = Array.from({ length: 64 }, () => ({
+      const flakes = Array.from({ length: 64 }, (_, i) => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 2.6 + 0.8,
+        r: Math.random() * 2.5 + 0.8,
         vy: Math.random() * 0.72 + 0.24,
         vx: Math.random() * 0.45 - 0.225,
-        a: Math.random() * 0.65 + 0.25
+        a: Math.random() * 0.6 + 0.22,
+        gold: i % 5 === 0
       }));
 
       function tick() {
         ctx.clearRect(0, 0, w, h);
+        const secretOn = document.body.classList.contains("secret-mode");
+
         for (const f of flakes) {
           f.y += f.vy;
           f.x += f.vx;
@@ -2185,15 +2501,15 @@
           if (f.x < -6) f.x = w + 6;
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
+          ctx.fillStyle = (secretOn && f.gold)
+            ? `rgba(255, 220, 120, ${Math.min(0.9, f.a + 0.25)})`
+            : `rgba(255, 250, 240, ${f.a})`;
           ctx.fill();
         }
+
         for (let i = sparkles.length - 1; i >= 0; i--) {
           const s = sparkles[i];
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vy += 0.11;
-          s.life -= s.decay;
+          s.x += s.vx; s.y += s.vy; s.vy += 0.11; s.life -= s.decay;
           if (s.life <= 0) { sparkles.splice(i, 1); continue; }
           ctx.save();
           ctx.globalAlpha = s.life;
@@ -2203,6 +2519,23 @@
           ctx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size * 0.65);
           ctx.restore();
         }
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const p = fireworks[i];
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.05;
+          p.life -= p.decay;
+          if (p.life <= 0) { fireworks.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         requestAnimationFrame(tick);
       }
       tick();
